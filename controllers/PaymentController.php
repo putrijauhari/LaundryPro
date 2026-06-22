@@ -1,0 +1,180 @@
+<?php
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/midtrans.php';
+require_once __DIR__ . '/OrderController.php';
+
+function ensurePaymentSchema(): void
+{
+    initSchema();
+    $connection = getConnection();
+
+    $connection->query("CREATE TABLE IF NOT EXISTS payments (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        order_id INT NOT NULL UNIQUE,
+        transaction_id VARCHAR(100) DEFAULT NULL,
+        payment_method VARCHAR(50) DEFAULT NULL,
+        amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+        payment_status VARCHAR(30) NOT NULL DEFAULT 'pending',
+        payment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (order_id) REFERENCES orders(id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $connection->close();
+}
+
+function getUnpaidUserOrders(int $userId): array
+{
+    ensurePaymentSchema();
+    $connection = getConnection();
+    $stmt = $connection->prepare("SELECT o.id, p.name AS package_name, o.weight, o.total_price, o.status, o.created_at
+        FROM orders o
+        JOIN packages p ON p.id = o.package_id
+        LEFT JOIN payments pay ON pay.order_id = o.id
+        WHERE o.user_id = ? AND pay.id IS NULL
+        ORDER BY o.created_at DESC");
+    $stmt->bind_param('i', $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $orders = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+    $stmt->close();
+    $connection->close();
+
+    return $orders;
+}
+
+function getPaymentHistory(int $userId): array
+{
+    ensurePaymentSchema();
+    $connection = getConnection();
+    $stmt = $connection->prepare("SELECT pay.id, pay.transaction_id, pay.payment_method, pay.amount, pay.payment_status, pay.payment_date, o.id AS order_id, p.name AS package_name
+        FROM payments pay
+        JOIN orders o ON o.id = pay.order_id
+        JOIN packages p ON p.id = o.package_id
+        WHERE o.user_id = ?
+        ORDER BY pay.payment_date DESC");
+    $stmt->bind_param('i', $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $history = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+    $stmt->close();
+    $connection->close();
+
+    return $history;
+}
+
+function upsertPaymentRecord(int $orderId, string $transactionId, string $paymentMethod, float $amount, string $status): void
+{
+    ensurePaymentSchema();
+    $connection = getConnection();
+    $stmt = $connection->prepare("INSERT INTO payments (order_id, transaction_id, payment_method, amount, payment_status)
+        VALUES (?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE transaction_id = VALUES(transaction_id), payment_method = VALUES(payment_method), amount = VALUES(amount), payment_status = VALUES(payment_status), payment_date = CURRENT_TIMESTAMP");
+    $stmt->bind_param('issds', $orderId, $transactionId, $paymentMethod, $amount, $status);
+    $stmt->execute();
+    $stmt->close();
+    $connection->close();
+}
+
+function createPaymentPayload(array $order, array $customer): array
+{
+    $config = midtransConfig();
+    $orderId = 'ORDER-' . $order['id'] . '-' . time();
+
+    return [
+        'transaction_details' => [
+            'order_id' => $orderId,
+            'gross_amount' => (int) round((float) $order['total_price'])
+        ],
+        'customer_details' => [
+            'first_name' => $customer['name'],
+            'email' => $customer['email'],
+            'phone' => $customer['phone'] ?? ''
+        ],
+        'item_details' => [[
+            'id' => 'LAUNDRY-' . $order['id'],
+            'price' => (int) round((float) $order['total_price']),
+            'quantity' => 1,
+            'name' => $order['package_name'] . ' #' . $order['id']
+        ]],
+        'callbacks' => [
+            'finish' => $config['notification_url']
+        ]
+    ];
+}
+
+function requestMidtransToken(array $payload): array
+{
+    $config = midtransConfig();
+    if ($config['server_key'] === '' || $config['client_key'] === '') {
+        return [
+            'success' => false,
+            'message' => 'Midtrans belum dikonfigurasi, memakai mode demo.',
+            'token' => 'demo-token-' . time(),
+            'redirect_url' => null,
+            'demo' => true,
+        ];
+    }
+
+    $encoded = base64_encode($config['server_key'] . ':');
+    $headers = [
+        'Accept: application/json',
+        'Content-Type: application/json',
+        'Authorization: Basic ' . $encoded,
+    ];
+
+    $ch = curl_init($config['snap_url']);
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_SLASHES),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 30,
+    ]);
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $error = curl_error($ch);
+    curl_close($ch);
+
+    if ($response === false || $error) {
+        return [
+            'success' => false,
+            'message' => 'Gagal menghubungi Midtrans: ' . $error,
+            'token' => null,
+            'redirect_url' => null,
+            'demo' => false,
+        ];
+    }
+
+    $data = json_decode($response, true);
+    if ($httpCode >= 200 && $httpCode < 300 && isset($data['token'])) {
+        return [
+            'success' => true,
+            'message' => 'Token pembayaran berhasil dibuat.',
+            'token' => $data['token'],
+            'redirect_url' => $data['redirect_url'] ?? null,
+            'demo' => false,
+            'raw' => $data,
+        ];
+    }
+
+    return [
+        'success' => false,
+        'message' => $data['status_message'] ?? 'Midtrans mengembalikan respons tidak valid.',
+        'token' => null,
+        'redirect_url' => null,
+        'demo' => false,
+        'raw' => $data,
+    ];
+}
+
+function verifyMidtransSignature(array $payload, string $signatureKey): bool
+{
+    $config = midtransConfig();
+    $serverKey = $config['server_key'];
+    if ($serverKey === '') {
+        return true;
+    }
+
+    $expected = hash('sha512', $payload['order_id'] . $payload['status_code'] . $payload['gross_amount'] . $serverKey);
+    return hash_equals($expected, $signatureKey);
+}

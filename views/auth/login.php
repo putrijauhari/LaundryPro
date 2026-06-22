@@ -1,0 +1,94 @@
+<?php
+require_once __DIR__ . '/../../controllers/AuthController.php';
+
+session_start();
+
+$loginMessage = '';
+$loginStatus = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    seedDemoUsers();
+    $result = loginUser($_POST['email'] ?? '', $_POST['password'] ?? '');
+    $loginMessage = $result['message'];
+    $loginStatus = $result['success'] ? 'success' : 'error';
+
+    if ($result['success']) {
+        header('Location: ' . $result['redirect']);
+        exit;
+    }
+}
+
+$pageTitle = 'Masuk ke LaundryPro';
+?>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?php echo $pageTitle; ?></title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body>
+  <main class="auth-layout">
+    <section class="auth-panel primary">
+      <div class="auth-brand">
+        <a class="brand" href="../../index.php">LaundryPro</a>
+        <span class="chip">Demo Project</span>
+      </div>
+      <div class="auth-card">
+        <p class="eyebrow">Akses sistem</p>
+        <h1>Selamat datang di panel laundry modern.</h1>
+        <p>Masuk sebagai admin untuk mengelola pesanan, atau sebagai user untuk memantau status cucian Anda.</p>
+        <div class="chip-row">
+          <span class="chip">Admin dashboard</span>
+          <span class="chip">User dashboard</span>
+          <span class="chip">Payment gateway</span>
+        </div>
+      </div>
+      <p class="form-note">Versi awal website laundry, siap dikembangkan dengan PHP + MySQL.</p>
+    </section>
+
+    <section class="auth-panel secondary">
+      <div class="auth-card">
+        <p class="eyebrow">Login</p>
+        <h1>Masuk ke akun Anda</h1>
+        <p>Gunakan akun demo admin@laundrypro.id / admin123 atau user@laundrypro.id / user123.</p>
+
+        <?php if ($loginMessage): ?>
+          <div class="chip" style="margin-top: 10px; background: <?php echo $loginStatus === 'success' ? 'rgba(52,168,83,0.08)' : 'rgba(207,69,0,0.08)'; ?>; color: <?php echo $loginStatus === 'success' ? '#166534' : '#a94b0e'; ?>; border-color: <?php echo $loginStatus === 'success' ? 'rgba(52,168,83,0.2)' : 'rgba(207,69,0,0.18)'; ?>;">
+            <?php echo htmlspecialchars($loginMessage); ?>
+          </div>
+        <?php endif; ?>
+
+        <form class="login-form" method="post" action="login.php">
+          <label>
+            Email
+            <input type="email" name="email" value="admin@laundrypro.id" required>
+          </label>
+          <label>
+            Password
+            <input type="password" name="password" value="admin123" required>
+          </label>
+          <label>
+            Masuk sebagai
+            <select name="role">
+              <option value="admin">Admin</option>
+              <option value="user">User</option>
+            </select>
+          </label>
+          <div class="form-row">
+            <label style="display:flex; flex-direction:row; align-items:center; gap:8px;">
+              <input type="checkbox" checked>
+              Ingat saya
+            </label>
+            <a href="mailto:support@laundrypro.id">Lupa password?</a>
+          </div>
+          <button class="btn btn-primary" type="submit">Masuk</button>
+          <a class="btn btn-secondary" href="../user/dashboard.php">Lihat dashboard user</a>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
