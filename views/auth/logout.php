@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../config/app.php';
+
 session_start();
 $_SESSION = [];
 if (ini_get('session.use_cookies')) {
@@ -6,5 +8,5 @@ if (ini_get('session.use_cookies')) {
     setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
 }
 session_destroy();
-header('Location: /views/auth/login.php');
+header('Location: ' . appUrl('views/auth/login.php'));
 exit;

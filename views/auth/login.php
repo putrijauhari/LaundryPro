@@ -6,6 +6,11 @@ session_start();
 $loginMessage = '';
 $loginStatus = '';
 
+if (isset($_GET['setup']) && $_GET['setup'] === 'success') {
+  $loginMessage = 'Setup selesai. Silakan masuk menggunakan akun demo.';
+  $loginStatus = 'success';
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     seedDemoUsers();
     $result = loginUser($_POST['email'] ?? '', $_POST['password'] ?? '');

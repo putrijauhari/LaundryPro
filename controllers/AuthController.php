@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/../config/database.php';
 
 function loginUser(string $email, string $password): array
@@ -32,7 +33,7 @@ function loginUser(string $email, string $password): array
         'message' => 'Login berhasil.',
         'role' => $user['role'],
         'name' => $user['name'],
-        'redirect' => $user['role'] === 'admin' ? '/views/admin/dashboard.php' : '/views/user/dashboard.php'
+        'redirect' => appUrl($user['role'] === 'admin' ? 'views/admin/dashboard.php' : 'views/user/dashboard.php')
     ];
 }
 
@@ -57,6 +58,24 @@ function seedDemoUsers(): void
     $connection->query("INSERT IGNORE INTO orders (id, user_id, package_id, weight, total_price, status, created_at) VALUES
         (1, 2, 2, 4.00, 40000.00, 'diproses', '2026-06-15 09:30:00'),
         (2, 2, 1, 6.00, 42000.00, 'selesai', '2026-06-13 13:00:00')");
+
+    $connection->query("INSERT IGNORE INTO settings (id, app_name, address, phone, logo) VALUES
+        (1, 'LaundryPro', 'Jl. Merdeka No. 20', '0812-3456-7890', 'logo.png')");
+
+    $connection->query("CREATE TABLE IF NOT EXISTS payments (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        order_id INT NOT NULL UNIQUE,
+        transaction_id VARCHAR(100) DEFAULT NULL,
+        payment_method VARCHAR(50) DEFAULT NULL,
+        amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+        payment_status VARCHAR(30) NOT NULL DEFAULT 'pending',
+        payment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (order_id) REFERENCES orders(id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $connection->query("INSERT IGNORE INTO payments (id, order_id, transaction_id, payment_method, amount, payment_status, payment_date) VALUES
+        (1, 1, 'TRX-001', 'QRIS', 40000.00, 'settlement', '2026-06-15 10:00:00'),
+        (2, 2, 'TRX-002', 'Transfer Bank', 42000.00, 'settlement', '2026-06-13 14:00:00')");
 
     $connection->close();
 }
