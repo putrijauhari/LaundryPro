@@ -9,6 +9,15 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== 'user') {
 
 $orders = getUserOrders((int) $_SESSION['user_id']);
 $currentOrder = $orders[0] ?? null;
+$trackerMap = [
+    'menunggu' => 1,
+    'diproses' => 2,
+    'dicuci' => 3,
+    'disetrika' => 4,
+    'selesai' => 5,
+];
+$currentStatus = strtolower((string) ($currentOrder['status'] ?? 'menunggu'));
+$currentStep = $trackerMap[$currentStatus] ?? 1;
 ?>
 <!doctype html>
 <html lang="id">
@@ -47,15 +56,16 @@ $currentOrder = $orders[0] ?? null;
           <?php endif; ?>
         </article>
         <article class="tracker-box">
-          <div class="tracker-step done">Pesanan diterima</div>
-          <div class="tracker-step done">Sedang diproses</div>
-          <div class="tracker-step active">Dicuci</div>
-          <div class="tracker-step">Disetrika</div>
-          <div class="tracker-step">Siap diambil</div>
-          <div class="tracker-step">Selesai</div>
+          <div class="tracker-step <?php echo $currentStep >= 1 ? 'done' : ''; ?>">Pesanan diterima</div>
+          <div class="tracker-step <?php echo $currentStep >= 2 ? 'done' : ''; ?>">Sedang diproses</div>
+          <div class="tracker-step <?php echo $currentStep >= 3 ? 'done' : ''; ?> <?php echo $currentStep === 3 ? 'active' : ''; ?>">Dicuci</div>
+          <div class="tracker-step <?php echo $currentStep >= 4 ? 'done' : ''; ?> <?php echo $currentStep === 4 ? 'active' : ''; ?>">Disetrika</div>
+          <div class="tracker-step <?php echo $currentStep >= 5 ? 'done' : ''; ?> <?php echo $currentStep === 5 ? 'active' : ''; ?>">Siap diambil</div>
+          <div class="tracker-step <?php echo $currentStep >= 6 ? 'done' : ''; ?> <?php echo $currentStep === 6 ? 'active' : ''; ?>">Selesai</div>
         </article>
       </section>
     </main>
   </div>
+  <script src="../../assets/js/app.js"></script>
 </body>
 </html>

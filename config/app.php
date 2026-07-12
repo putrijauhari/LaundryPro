@@ -2,11 +2,24 @@
 
 function appBasePath(): string
 {
-    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
-    $directory = str_replace('\\', '/', dirname($scriptName));
-    $root = dirname(dirname(dirname($directory)));
+    $scriptName = $_SERVER['SCRIPT_NAME'] ?? $_SERVER['PHP_SELF'] ?? '';
+    $normalized = str_replace('\\', '/', $scriptName);
 
-    return rtrim($root, '/');
+    if ($normalized === '') {
+        return '';
+    }
+
+    $basePath = $normalized;
+    $basePath = preg_replace('#/(?:views|assets|config|controllers)(?:/.*)?$#', '', $basePath);
+
+    if ($basePath === $normalized) {
+        $basePath = dirname($normalized);
+        $basePath = preg_replace('#/(?:views|assets|config|controllers)(?:/.*)?$#', '', $basePath);
+    }
+
+    $basePath = rtrim($basePath, '/');
+
+    return $basePath === '/' ? '' : $basePath;
 }
 
 function appUrl(string $path = ''): string

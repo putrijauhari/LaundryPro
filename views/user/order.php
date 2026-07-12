@@ -51,6 +51,7 @@ $pageTitle = 'Buat Pesanan';
           <li><a class="active" href="order.php">Buat Pesanan</a></li>
           <li><a href="tracking.php">Tracking</a></li>
           <li><a href="payment.php">Pembayaran</a></li>
+          <li><a href="profile.php">Profil</a></li>
           <li><a href="../auth/logout.php">Keluar</a></li>
         </ul>
       </nav>
@@ -97,5 +98,6 @@ $pageTitle = 'Buat Pesanan';
       </section>
     </main>
   </div>
+  <script src="../../assets/js/app.js"></script>
 </body>
 </html>

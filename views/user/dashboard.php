@@ -87,5 +87,6 @@ $pageTitle = 'Dashboard User';
       </section>
     </main>
   </div>
+  <script src="../../assets/js/app.js"></script>
 </body>
 </html>

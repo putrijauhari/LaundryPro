@@ -24,4 +24,6 @@ Website laundry berbasis PHP native, MySQL, dan Midtrans.
 - `views/user/profile.php`
 
 ## Catatan Midtrans
-Jika `MIDTRANS_SERVER_KEY` dan `MIDTRANS_CLIENT_KEY` belum diisi, halaman pembayaran akan memakai mode demo agar aplikasi tetap bisa dipakai.
+1. Copy file `.env.example` menjadi `.env`.
+2. Isi `MIDTRANS_SERVER_KEY` dan `MIDTRANS_CLIENT_KEY` sesuai akun Midtrans Anda.
+3. Jika key belum diisi, halaman pembayaran akan memakai mode demo agar aplikasi tetap bisa dipakai.

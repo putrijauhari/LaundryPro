@@ -47,6 +47,7 @@ $connection->close();
       <nav><ul>
         <li><a href="dashboard.php">Dashboard</a></li>
         <li><a href="order.php">Buat Pesanan</a></li>
+        <li><a href="tracking.php">Tracking</a></li>
         <li><a href="payment.php">Pembayaran</a></li>
         <li><a class="active" href="profile.php">Profil</a></li>
         <li><a href="../auth/logout.php">Keluar</a></li>
@@ -65,5 +66,6 @@ $connection->close();
       </section>
     </main>
   </div>
+  <script src="../../assets/js/app.js"></script>
 </body>
 </html>

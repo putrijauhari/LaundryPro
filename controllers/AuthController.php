@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/../config/database.php';
 
-function loginUser(string $email, string $password): array
+function loginUser(string $email, string $password, string $selectedRole = ''): array
 {
     initSchema();
 
@@ -21,6 +21,10 @@ function loginUser(string $email, string $password): array
 
     if (!password_verify($password, $user['password'])) {
         return ['success' => false, 'message' => 'Password salah.'];
+    }
+
+    if ($selectedRole !== '' && $selectedRole !== $user['role']) {
+        return ['success' => false, 'message' => 'Peran yang dipilih tidak sesuai dengan akun ini.'];
     }
 
     session_start();

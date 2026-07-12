@@ -61,8 +61,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <title>Pembayaran User</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../assets/css/styles.css">
-  <?php if ($paymentToken): ?>
-  <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="<?php echo htmlspecialchars(midtransConfig()['client_key']); ?>"></script>
+  <?php if ($paymentToken && isMidtransConfigured()): ?>
+  <?php $midtrans = midtransConfig(); ?>
+  <script src="<?php echo htmlspecialchars($midtrans['is_production'] ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js'); ?>" data-client-key="<?php echo htmlspecialchars($midtrans['client_key']); ?>"></script>
   <?php endif; ?>
 </head>
 <body>
@@ -104,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
           <?php if ($paymentToken): ?>
             <div class="chip" style="margin-top: 14px; background: rgba(52,168,83,0.08); color: #166534; border-color: rgba(52,168,83,0.2);">Token pembayaran siap diproses.</div>
-            <button class="btn btn-primary" style="margin-top: 12px;" type="button" onclick="window.snap.pay('<?php echo htmlspecialchars($paymentToken); ?>')">Lanjutkan ke Midtrans</button>
+            <button class="btn btn-primary" style="margin-top: 12px;" type="button" data-payment-token="<?php echo htmlspecialchars($paymentToken); ?>"><?php echo isMidtransConfigured() ? 'Lanjutkan ke Midtrans' : 'Lanjutkan ke Simulasi Pembayaran'; ?></button>
           <?php endif; ?>
         </article>
         <article class="task-card">
@@ -139,5 +140,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </section>
     </main>
   </div>
+  <script src="../../assets/js/app.js"></script>
 </body>
 </html>

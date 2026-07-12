@@ -16,4 +16,23 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   });
+
+  const payButton = document.querySelector('[data-payment-token]');
+  if (payButton) {
+    payButton.addEventListener('click', () => {
+      const token = payButton.dataset.paymentToken;
+      if (window.snap && typeof window.snap.pay === 'function') {
+        window.snap.pay(token);
+      } else {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.style.marginTop = '12px';
+        chip.style.background = 'rgba(52,168,83,0.08)';
+        chip.style.color = '#166534';
+        chip.style.borderColor = 'rgba(52,168,83,0.2)';
+        chip.textContent = 'Mode demo: token pembayaran berhasil dibuat. Setelah kredensial Midtrans aktif, tombol ini akan melanjutkan ke gateway asli.';
+        payButton.parentElement.appendChild(chip);
+      }
+    });
+  }
 });

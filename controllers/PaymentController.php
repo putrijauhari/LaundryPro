@@ -22,6 +22,40 @@ function ensurePaymentSchema(): void
     $connection->close();
 }
 
+function isMidtransConfigured(): bool
+{
+    $config = midtransConfig();
+    return $config['server_key'] !== '' && $config['client_key'] !== '';
+}
+
+function normalizePaymentStatus(string $status): string
+{
+    $status = strtolower(trim($status));
+
+    if (in_array($status, ['settlement', 'capture'], true)) {
+        return 'settlement';
+    }
+
+    if (in_array($status, ['pending', 'challenge'], true)) {
+        return 'pending';
+    }
+
+    if (in_array($status, ['deny', 'cancel', 'expire', 'failure'], true)) {
+        return 'failed';
+    }
+
+    return 'pending';
+}
+
+function getOrderIdFromTransactionOrderId(string $orderId): ?int
+{
+    if (preg_match('/ORDER-(\d+)-/', $orderId, $matches)) {
+        return (int) $matches[1];
+    }
+
+    return null;
+}
+
 function getUnpaidUserOrders(int $userId): array
 {
     ensurePaymentSchema();
@@ -107,7 +141,7 @@ function requestMidtransToken(array $payload): array
     $config = midtransConfig();
     if ($config['server_key'] === '' || $config['client_key'] === '') {
         return [
-            'success' => false,
+            'success' => true,
             'message' => 'Midtrans belum dikonfigurasi, memakai mode demo.',
             'token' => 'demo-token-' . time(),
             'redirect_url' => null,
@@ -164,6 +198,48 @@ function requestMidtransToken(array $payload): array
         'redirect_url' => null,
         'demo' => false,
         'raw' => $data,
+    ];
+}
+
+function updatePaymentStatusFromNotification(array $payload): array
+{
+    $config = midtransConfig();
+    $signature = $payload['signature_key'] ?? '';
+
+    if ($config['server_key'] !== '' && $signature === '') {
+        return [
+            'success' => false,
+            'message' => 'Signature not provided.',
+        ];
+    }
+
+    if ($config['server_key'] !== '' && !verifyMidtransSignature($payload, $signature)) {
+        return [
+            'success' => false,
+            'message' => 'Invalid signature.',
+        ];
+    }
+
+    $orderId = getOrderIdFromTransactionOrderId((string) ($payload['order_id'] ?? ''));
+    if ($orderId === null) {
+        return [
+            'success' => false,
+            'message' => 'Order id was not found in the notification payload.',
+        ];
+    }
+
+    $transactionId = (string) ($payload['transaction_id'] ?? $payload['id'] ?? 'NOTIFY-' . time());
+    $paymentMethod = (string) ($payload['payment_type'] ?? $payload['payment_method'] ?? 'notification');
+    $amount = (float) ($payload['gross_amount'] ?? 0);
+    $status = normalizePaymentStatus((string) ($payload['transaction_status'] ?? 'pending'));
+
+    upsertPaymentRecord($orderId, $transactionId, $paymentMethod, $amount, $status);
+
+    return [
+        'success' => true,
+        'message' => 'Payment notification processed.',
+        'order_id' => $orderId,
+        'status' => $status,
     ];
 }
 
