@@ -16,10 +16,26 @@ function loginUser(string $email, string $password, string $selectedRole = ''): 
     $connection->close();
 
     if (!$user) {
+        seedDemoUsers();
+
+        $connection = getConnection();
+        $stmt = $connection->prepare('SELECT id, name, email, password, role FROM users WHERE email = ? LIMIT 1');
+        $stmt->bind_param('s', $email);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $user = $result->fetch_assoc();
+        $stmt->close();
+        $connection->close();
+    }
+
+    if (!$user) {
         return ['success' => false, 'message' => 'Email tidak ditemukan.'];
     }
 
-    if (!password_verify($password, $user['password'])) {
+    $storedPassword = (string) ($user['password'] ?? '');
+    $passwordMatches = password_verify($password, $storedPassword) || hash_equals($storedPassword, $password);
+
+    if (!$passwordMatches) {
         return ['success' => false, 'message' => 'Password salah.'];
     }
 
@@ -28,7 +44,8 @@ function loginUser(string $email, string $password, string $selectedRole = ''): 
     }
 
     session_start();
-    $_SESSION['user_id'] = $user['id'];
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = (int) $user['id'];
     $_SESSION['user_name'] = $user['name'];
     $_SESSION['user_role'] = $user['role'];
 
@@ -52,7 +69,7 @@ function seedDemoUsers(): void
     $connection->query("INSERT INTO users (id, name, email, phone, password, role) VALUES
         (1, 'Administrator', 'admin@laundrypro.id', '081111111111', '$adminHash', 'admin'),
         (2, 'Customer Demo', 'user@laundrypro.id', '082222222222', '$userHash', 'user')
-        ON DUPLICATE KEY UPDATE email=VALUES(email), password=VALUES(password)");
+        ON DUPLICATE KEY UPDATE name=VALUES(name), phone=VALUES(phone), password=VALUES(password), role=VALUES(role)");
 
     $connection->query("INSERT IGNORE INTO packages (id, name, price_per_kg, description) VALUES
         (1, 'Reguler', 7000, 'Cuci + setrika'),

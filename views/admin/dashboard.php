@@ -7,7 +7,6 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== 'admin') 
     header('Location: ../auth/login.php');
     exit;
 }
-
 $stats = getDashboardStats();
 $orders = getRecentOrders();
 $pageTitle = 'Dashboard Admin';
@@ -44,21 +43,52 @@ $pageTitle = 'Dashboard Admin';
       <div class="topbar">
         <div>
           <p class="eyebrow">Dashboard Admin</p>
-          <h1 style="font-size:1.8rem; margin:4px 0 0; letter-spacing:-0.04em;">Ringkasan operasional laundry</h1>
+          <h1 class="dashboard-title">Ringkasan operasional laundry</h1>
         </div>
-        <a class="btn btn-primary" href="orders.php">+ Tambah Pesanan</a>
+        <div class="topbar-actions">
+          <a class="btn btn-secondary" href="reports.php">Laporan</a>
+          <a class="btn btn-primary" href="orders.php">+ Tambah Pesanan</a>
+        </div>
       </div>
 
-      <section class="stats-grid">
-        <article class="stat-card"><div class="label">Total Pelanggan</div><div class="value"><?php echo number_format($stats['customers'], 0, ',', '.'); ?></div></article>
-        <article class="stat-card"><div class="label">Transaksi Hari Ini</div><div class="value"><?php echo number_format($stats['orders_today'], 0, ',', '.'); ?></div></article>
-        <article class="stat-card"><div class="label">Pendapatan</div><div class="value">Rp <?php echo number_format($stats['revenue'], 0, ',', '.'); ?></div></article>
-        <article class="stat-card"><div class="label">Pesanan Aktif</div><div class="value"><?php echo number_format($stats['active_orders'], 0, ',', '.'); ?></div></article>
+      <section class="summary-banner">
+        <div>
+          <p class="summary-kicker">Hari ini</p>
+          <h2><?php echo number_format($stats['orders_today'], 0, ',', '.'); ?> transaksi aktif</h2>
+          <p>Semua pelanggan, pembayaran, dan jadwal pickup tersedia dalam satu dashboard agar tim operasional bisa bekerja lebih cepat.</p>
+        </div>
+        <div class="summary-metrics">
+          <div class="metric-pill">Target <strong>85%</strong></div>
+          <div class="metric-pill">Efisiensi <strong>+12%</strong></div>
+          <div class="metric-pill">Reminder <strong>3 item</strong></div>
+        </div>
       </section>
 
-      <section class="grid-2">
-        <article class="table-card">
-          <h3 style="margin-top:0;">Pesanan Terbaru</h3>
+      <section class="stats-grid">
+        <article class="stat-card stat-card--orange">
+          <div class="label">Total Pelanggan</div>
+          <div class="value"><?php echo number_format($stats['customers'], 0, ',', '.'); ?></div>
+        </article>
+        <article class="stat-card">
+          <div class="label">Transaksi Hari Ini</div>
+          <div class="value"><?php echo number_format($stats['orders_today'], 0, ',', '.'); ?></div>
+        </article>
+        <article class="stat-card">
+          <div class="label">Pendapatan</div>
+          <div class="value">Rp <?php echo number_format($stats['revenue'], 0, ',', '.'); ?></div>
+        </article>
+        <article class="stat-card">
+          <div class="label">Pesanan Aktif</div>
+          <div class="value"><?php echo number_format($stats['active_orders'], 0, ',', '.'); ?></div>
+        </article>
+      </section>
+
+      <section class="dashboard-panels">
+        <article class="table-card panel-strong">
+          <div class="panel-head">
+            <h3>Pesanan Terbaru</h3>
+            <a href="orders.php" class="panel-link">Lihat semua</a>
+          </div>
           <table>
             <thead>
               <tr><th>Nama</th><th>Paket</th><th>Berat</th><th>Status</th></tr>
@@ -77,12 +107,73 @@ $pageTitle = 'Dashboard Admin';
         </article>
 
         <article class="task-card">
-          <h3 style="margin-top:0;">Tugas Hari Ini</h3>
-          <ul style="padding-left: 16px; color: var(--muted); line-height: 1.6;">
+          <div class="panel-head">
+            <h3>Tugas Hari Ini</h3>
+            <span class="panel-pill">Prioritas</span>
+          </div>
+          <ul class="task-list">
             <li>Konfirmasi pembayaran 5 pesanan</li>
             <li>Update status cucian ke siap diambil</li>
             <li>Export laporan bulanan</li>
           </ul>
+
+          <div class="progress-list">
+            <div class="progress-row">
+              <span>Konfirmasi pembayaran</span>
+              <strong>72%</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:72%"></div></div>
+
+            <div class="progress-row">
+              <span>Proses cucian</span>
+              <strong>81%</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:81%"></div></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="dashboard-panels dashboard-panels--bottom">
+        <article class="task-card">
+          <div class="panel-head">
+            <h3>Catatan Operasional</h3>
+            <span class="panel-pill">Update</span>
+          </div>
+          <div class="note-list">
+            <div class="note-item">
+              <strong>11.00</strong>
+              <span>Pickup paket express tiba di lokasi pelanggan.</span>
+            </div>
+            <div class="note-item">
+              <strong>14.30</strong>
+              <span>Penjadwalan mesin cuci untuk sesi siang telah selesai.</span>
+            </div>
+            <div class="note-item">
+              <strong>17.00</strong>
+              <span>Verifikasi stok deterjen & pewangi hari ini sedang dilakukan.</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="task-card">
+          <div class="panel-head">
+            <h3>Estimasi Pickup</h3>
+            <span class="panel-pill">Hari ini</span>
+          </div>
+          <div class="pickup-grid">
+            <div class="pickup-card">
+              <span>08.00</span>
+              <strong>3 pesanan</strong>
+            </div>
+            <div class="pickup-card">
+              <span>12.00</span>
+              <strong>6 pesanan</strong>
+            </div>
+            <div class="pickup-card">
+              <span>16.00</span>
+              <strong>4 pesanan</strong>
+            </div>
+          </div>
         </article>
       </section>
     </main>
