@@ -138,21 +138,38 @@ $siteName = 'LaundryPro';
           <h2 class="text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">Layanan yang dirancang untuk bisnis laundry modern</h2>
           <p class="mt-3 text-zinc-600">Semua modul penting tersedia untuk mendukung efisiensi operasional, pelanggan, dan laporan keuangan.</p>
         </div>
-        <div class="grid gap-4 md:grid-cols-3">
-          <article class="rounded-[26px] border border-zinc-200 bg-white p-6 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
-            <div class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-900 text-white">📊</div>
+        <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <article class="relative overflow-hidden rounded-[28px] border border-zinc-200 bg-white p-6 shadow-[0_20px_40px_rgba(15,23,42,0.08)] transition hover:-translate-y-1">
+            <div class="absolute right-6 top-6 hidden md:block">
+              <img src="images/4.png" alt="Dashboard illustration" class="h-20 w-20 object-contain opacity-90" />
+            </div>
+            <div class="mb-6 flex h-16 w-16 items-center justify-center rounded-[32px] bg-slate-900 text-white shadow-lg">
+              <img src="images/4.png" alt="Icon Dashboard Admin" class="h-12 w-12 object-contain" />
+            </div>
             <h3 class="text-xl font-bold text-zinc-900">Dashboard Admin</h3>
-            <p class="mt-2 text-zinc-600">Ringkasan total pelanggan, transaksi, pendapatan, status pesanan, dan grafik penjualan.</p>
+            <p class="mt-3 text-sm leading-6 text-zinc-600">Ringkasan total pelanggan, transaksi, pendapatan, status pesanan, dan grafik penjualan.</p>
           </article>
-          <article class="rounded-[26px] border border-zinc-200 bg-white p-6 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
-            <div class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500 text-white">📦</div>
+
+          <article class="relative overflow-hidden rounded-[28px] border border-zinc-200 bg-white p-6 shadow-[0_20px_40px_rgba(15,23,42,0.08)] transition hover:-translate-y-1">
+            <div class="absolute right-6 top-6 hidden md:block">
+              <img src="images/5.png" alt="Order illustration" class="h-20 w-20 object-contain opacity-90" />
+            </div>
+            <div class="mb-6 flex h-16 w-16 items-center justify-center rounded-[32px] bg-cyan-500 text-white shadow-lg">
+              <img src="images/5.png" alt="Icon Order & Tracking" class="h-12 w-12 object-contain" />
+            </div>
             <h3 class="text-xl font-bold text-zinc-900">Order & Tracking</h3>
-            <p class="mt-2 text-zinc-600">Pesanan bisa langsung ditambahkan, diperbarui statusnya, dan dilacak oleh pelanggan dari dashboard user.</p>
+            <p class="mt-3 text-sm leading-6 text-zinc-600">Pesanan bisa langsung ditambahkan, diperbarui statusnya, dan dilacak oleh pelanggan dari dashboard user.</p>
           </article>
-          <article class="rounded-[26px] border border-zinc-200 bg-white p-6 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
-            <div class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500 text-white">💳</div>
+
+          <article class="relative overflow-hidden rounded-[28px] border border-zinc-200 bg-white p-6 shadow-[0_20px_40px_rgba(15,23,42,0.08)] transition hover:-translate-y-1">
+            <div class="absolute right-6 top-6 hidden md:block">
+              <img src="images/6.png" alt="Payment illustration" class="h-20 w-20 object-contain opacity-90" />
+            </div>
+            <div class="mb-6 flex h-16 w-16 items-center justify-center rounded-[32px] bg-emerald-500 text-white shadow-lg">
+              <img src="images/6.png" alt="Icon Pembayaran Online" class="h-12 w-12 object-contain" />
+            </div>
             <h3 class="text-xl font-bold text-zinc-900">Pembayaran Online</h3>
-            <p class="mt-2 text-zinc-600">Integrasi Midtrans memudahkan pembayaran QRIS, transfer bank, e-wallet, dan virtual account.</p>
+            <p class="mt-3 text-sm leading-6 text-zinc-600">Integrasi Midtrans memudahkan pembayaran QRIS, transfer bank, e-wallet, dan virtual account.</p>
           </article>
         </div>
       </div>
@@ -220,42 +237,61 @@ $siteName = 'LaundryPro';
 
     <section class="bg-[#f5f1eb] py-16" id="contact">
       <div class="container mx-auto px-4">
-        <div class="rounded-[32px] border border-zinc-200 bg-white p-8 shadow-[0_20px_50px_rgba(15,23,42,0.07)] lg:flex lg:items-center lg:justify-between lg:gap-8">
+        <div class="relative overflow-hidden rounded-[32px] border border-zinc-200 bg-white p-8 shadow-[0_20px_50px_rgba(15,23,42,0.07)] lg:flex lg:items-center lg:justify-between lg:gap-8">
           <div class="max-w-2xl">
             <p class="mb-3 text-xs font-extrabold tracking-[0.28em] text-[#b45829]">Hubungi kami</p>
             <h2 class="text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">Siap memulai sistem laundry digital Anda?</h2>
             <p class="mt-3 text-zinc-600">Gunakan tampilan admin dan user yang sudah disiapkan sebagai fondasi awal proyek Anda.</p>
           </div>
-          <a href="views/auth/login.php" class="mt-6 inline-flex items-center rounded-full bg-zinc-900 px-5 py-3 text-sm font-semibold text-white lg:mt-0">Buka Halaman Login</a>
+          <div class="mt-6 flex items-center justify-end gap-4 lg:mt-0 lg:w-auto">
+            <a href="views/auth/login.php" class="inline-flex items-center rounded-full bg-zinc-900 px-6 py-3 text-sm font-semibold text-white shadow-xl shadow-slate-900/20 transition hover:-translate-y-0.5">Buka Halaman Login</a>
+            <img src="images/6.png" alt="Laundry illustration" class="hidden h-24 w-24 object-contain md:block" />
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <h3>LaundryPro</h3>
-        <p>Platform laundry modern berbasis PHP, MySQL, dan Midtrans.</p>
+  <footer class="bg-slate-950 text-slate-200">
+    <div class="container mx-auto px-4 py-16">
+      <div class="relative overflow-hidden rounded-[32px] bg-slate-900/90 p-10 shadow-[0_25px_80px_rgba(15,23,42,0.35)]">
+        <div class="grid gap-10 md:grid-cols-3">
+          <div class="space-y-4">
+            <h3 class="text-xl font-bold text-white">LaundryPro</h3>
+            <p class="max-w-sm text-slate-300">Platform laundry modern berbasis PHP, MySQL, dan Midtrans.</p>
+          </div>
+
+          <div>
+            <h4 class="mb-4 text-sm font-semibold uppercase tracking-[0.24em] text-slate-400">Menu</h4>
+            <ul class="space-y-3 text-slate-300">
+              <li><a href="#services" class="transition hover:text-white">Beranda</a></li>
+              <li><a href="#services" class="transition hover:text-white">Fitur</a></li>
+              <li><a href="#pricing" class="transition hover:text-white">Harga</a></li>
+              <li><a href="views/auth/login.php" class="transition hover:text-white">Demo</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="mb-4 text-sm font-semibold uppercase tracking-[0.24em] text-slate-400">Kontak</h4>
+            <ul class="space-y-4 text-slate-300">
+              <li class="flex items-center gap-3">
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-slate-200">📞</span>
+                <span>0812-3456-7890</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-slate-200">✉️</span>
+                <span>support@laundrypro.id</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-slate-200">📍</span>
+                <span>Jl. Merdeka No. 20</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="pointer-events-none absolute right-8 top-8 hidden h-16 w-16 rotate-45 rounded-2xl border border-slate-700/70 md:block"></div>
       </div>
-      <div>
-        <h4>Menu</h4>
-        <ul>
-          <li><a href="#services">Layanan</a></li>
-          <li><a href="#pricing">Paket</a></li>
-          <li><a href="views/auth/login.php">Login</a></li>
-          <li><a href="views/admin/dashboard.php">Admin</a></li>
-          <li><a href="views/user/dashboard.php">User</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Kontak</h4>
-        <ul>
-          <li>0812-3456-7890</li>
-          <li>support@laundrypro.id</li>
-          <li>Jl. Merdeka No. 20</li>
-        </ul>
-      </div>
+      <div class="mt-10 border-t border-slate-800 pt-6 text-sm text-slate-500">© 2026 LaundryPro. Semua hak dilindungi.</div>
     </div>
   </footer>
 
