@@ -35,6 +35,16 @@ $pageTitle = 'Masuk ke LaundryPro';
   <title><?php echo $pageTitle; ?></title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500,600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../assets/css/styles.css?v=20260712-login-text">
+  <style>
+    .chip-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 250px;
+
+}
+
+  </style>
 </head>
 
 <body>
@@ -44,26 +54,23 @@ $pageTitle = 'Masuk ke LaundryPro';
       url('<?php echo appUrl('images/1.jpeg'); ?>') center/cover no-repeat;">
       <div class="auth-brand">
         <a class="brand" href="../../index.php">LaundryPro</a>
-        <span class="chip">Demo Project</span>
       </div>
       <div class="auth-card">
         <p class="eyebrow">Akses sistem</p>
         <h1 style="font-size: 2.9rem; line-height: 1.08; font-weight: 600; margin-bottom: 8px;">Selamat datang di panel laundry modern.</h1>
-        <p>Masuk sebagai admin untuk mengelola pesanan, atau sebagai user untuk memantau status cucian Anda.</p>
         <div class="chip-row">
           <span class="chip">Admin dashboard</span>
           <span class="chip">User dashboard</span>
           <span class="chip">Payment gateway</span>
         </div>
       </div>
-      <p class="form-note">Versi awal website laundry, siap dikembangkan dengan PHP + MySQL.</p>
     </section>
 
     <section class="auth-panel secondary">
       <div class="auth-card">
         <p class="eyebrow">Login</p>
         <h1 style="font-size: 2.1rem; line-height: 1.12; font-weight: 500; margin-bottom: 8px;">Masuk ke akun Anda</h1>
-        <p>Gunakan akun demo admin@laundrypro.id / admin123 atau user@laundrypro.id / user123.</p>
+        <p>Silakan masuk menggunakan email dan kata sandi untuk melanjutkan ke dashboard LaundryPro..</p>
 
         <?php if ($loginMessage): ?>
           <div class="chip"

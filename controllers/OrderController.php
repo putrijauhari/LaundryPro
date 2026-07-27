@@ -101,3 +101,33 @@ function getUserSummary(int $userId): array
 
     return $summary;
 }
+
+function confirmOrder(int $orderId): array
+{
+    initSchema();
+    $connection = getConnection();
+    
+    $result = ['success' => false, 'message' => 'Pesanan tidak ditemukan'];
+    
+    $stmt = $connection->prepare("SELECT id, status FROM orders WHERE id = ?");
+    $stmt->bind_param('i', $orderId);
+    $stmt->execute();
+    $order = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    
+    if ($order && $order['status'] === 'menunggu') {
+        $newStatus = 'diterima';
+        $stmt = $connection->prepare("UPDATE orders SET status = ? WHERE id = ?");
+        $stmt->bind_param('si', $newStatus, $orderId);
+        $stmt->execute();
+        $stmt->close();
+        
+        $result = ['success' => true, 'message' => 'Pesanan berhasil dikonfirmasi'];
+    } elseif ($order) {
+        $result = ['success' => false, 'message' => 'Pesanan tidak dalam status menunggu'];
+    }
+    
+    $connection->close();
+    
+    return $result;
+}

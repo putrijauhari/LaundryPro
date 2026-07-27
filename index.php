@@ -42,7 +42,7 @@ $siteName = 'LaundryPro';
         <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
           <a href="#services" class="transition hover:text-orange-700">Layanan</a>
           <a href="#pricing" class="transition hover:text-orange-700">Paket</a>
-          <a href="#tracking" class="transition hover:text-orange-700">Tracking</a>
+          <a href="#tracking" class="transition hover:text-orange-700">Pelacakan</a>
           <a href="#contact" class="transition hover:text-orange-700">Kontak</a>
         </div>
 
@@ -68,7 +68,6 @@ $siteName = 'LaundryPro';
           </div>
 
           <div class="flex flex-wrap gap-3">
-            <a href="views/auth/login.php" class="rounded-full bg-zinc-950 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-zinc-900/10 transition hover:-translate-y-0.5">Coba Demo</a>
             <a href="views/user/order.php" class="rounded-full border border-zinc-900 bg-white/70 px-5 py-3 text-sm font-semibold text-zinc-900 transition hover:-translate-y-0.5">Buat Pesanan</a>
             <a href="#pricing" class="rounded-full border border-zinc-900 bg-white/70 px-5 py-3 text-sm font-semibold text-zinc-900 transition hover:-translate-y-0.5">Lihat Paket</a>
           </div>
@@ -82,9 +81,9 @@ $siteName = 'LaundryPro';
           </div>
 
           <div class="bg-slate-900/80 text-white backdrop-blur-xl border border-white/20 shadow-[0_0_24px_rgba(34,211,238,0.18)] rounded-2xl p-5 w-full max-w-md">
-            <p class="text-sm text-cyan-100/80">Pendapatan</p>
-            <h3 class="mt-1 text-3xl font-extrabold tracking-tight">Rp 18.4 Juta</h3>
-            <span class="mt-2 inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-cyan-100">Target bulan ini tercapai 92%</span>
+            <p class="text-sm text-cyan-100/80">Hemat </p>
+            <h3 class="mt-1 text-3xl font-extrabold tracking-tight">Rp 7000</h3>
+            <span class="mt-2 inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-cyan-100">Hemat Bersama LaundryPro</span>
           </div>
 
           <div class="backdrop-blur-xl bg-white/40 border border-white/60 shadow-[0_0_20px_rgba(6,182,212,0.12)] rounded-2xl p-5 w-full max-w-md">
@@ -245,7 +244,7 @@ $siteName = 'LaundryPro';
           </div>
           <div class="mt-6 flex items-center justify-end gap-4 lg:mt-0 lg:w-auto">
             <a href="views/auth/login.php" class="inline-flex items-center rounded-full bg-zinc-900 px-6 py-3 text-sm font-semibold text-white shadow-xl shadow-slate-900/20 transition hover:-translate-y-0.5">Buka Halaman Login</a>
-            <img src="images/6.png" alt="Laundry illustration" class="hidden h-24 w-24 object-contain md:block" />
+            <img src="images/7.png" alt="Laundry illustration" class="hidden h-24 w-30 object-contain md:block" />
           </div>
         </div>
       </div>
@@ -258,16 +257,17 @@ $siteName = 'LaundryPro';
         <div class="grid gap-10 md:grid-cols-3">
           <div class="space-y-4">
             <h3 class="text-xl font-bold text-white">LaundryPro</h3>
-            <p class="max-w-sm text-slate-300">Platform laundry modern berbasis PHP, MySQL, dan Midtrans.</p>
+            <p class="max-w-sm text-slate-300">LaundryPro – Solusi laundry terpercaya dengan hasil bersih maksimal, wangi tahan lama, dan pelayanan cepat setiap hari.</p>
           </div>
 
           <div>
             <h4 class="mb-4 text-sm font-semibold uppercase tracking-[0.24em] text-slate-400">Menu</h4>
             <ul class="space-y-3 text-slate-300">
               <li><a href="#services" class="transition hover:text-white">Beranda</a></li>
-              <li><a href="#services" class="transition hover:text-white">Fitur</a></li>
-              <li><a href="#pricing" class="transition hover:text-white">Harga</a></li>
-              <li><a href="views/auth/login.php" class="transition hover:text-white">Demo</a></li>
+              <li><a href="#services" class="transition hover:text-white">Layanan</a></li>
+              <li><a href="#pricing" class="transition hover:text-white">Paket</a></li>
+              <li><a href="#pricing" class="transition hover:text-white">Traking</a></li>
+              <li><a href="#pricing" class="transition hover:text-white">Kontak</a></li>
             </ul>
           </div>
 
@@ -276,7 +276,7 @@ $siteName = 'LaundryPro';
             <ul class="space-y-4 text-slate-300">
               <li class="flex items-center gap-3">
                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-slate-200">📞</span>
-                <span>0812-3456-7890</span>
+                <span>082-341-658-576</span>
               </li>
               <li class="flex items-center gap-3">
                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-slate-200">✉️</span>
@@ -284,12 +284,11 @@ $siteName = 'LaundryPro';
               </li>
               <li class="flex items-center gap-3">
                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-slate-200">📍</span>
-                <span>Jl. Merdeka No. 20</span>
+                <span>Jln. lintas malaju, kec. kilo kab. Dompu</span>
               </li>
             </ul>
           </div>
         </div>
-        <div class="pointer-events-none absolute right-8 top-8 hidden h-16 w-16 rotate-45 rounded-2xl border border-slate-700/70 md:block"></div>
       </div>
       <div class="mt-10 border-t border-slate-800 pt-6 text-sm text-slate-500">© 2026 LaundryPro. Semua hak dilindungi.</div>
     </div>

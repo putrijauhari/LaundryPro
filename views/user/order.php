@@ -30,6 +30,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pageTitle = 'Buat Pesanan';
+
+$lastOrderId = null;
+if ($message && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    initSchema();
+    $connection = getConnection();
+    $lastOrder = $connection->query("SELECT id FROM orders WHERE user_id={$_SESSION['user_id']} ORDER BY created_at DESC LIMIT 1")->fetch_assoc();
+    $lastOrderId = $lastOrder ? (int)$lastOrder['id'] : null;
+    $connection->close();
+}
 ?>
 <!doctype html>
 <html lang="id">
@@ -67,6 +76,13 @@ $pageTitle = 'Buat Pesanan';
 
       <?php if ($message): ?>
         <div class="chip" style="margin-bottom: 10px; background: rgba(52,168,83,0.08); color: #166534; border-color: rgba(52,168,83,0.2);"><?php echo htmlspecialchars($message); ?></div>
+        <?php if ($lastOrderId): ?>
+          <div style="margin-bottom: 20px; padding: 15px; background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2); border-radius: 8px;">
+            <p style="margin: 0 0 10px 0; color: #1e3a8a;"><strong>Pesanan #<?php echo $lastOrderId; ?> berhasil dibuat!</strong></p>
+            <p style="margin: 0 0 15px 0; color: #3b82f6;">Silakan lanjutkan ke pembayaran untuk menyelesaikan pesanan Anda.</p>
+            <a href="payment.php" class="btn btn-primary" style="display: inline-block;">Lanjutkan ke Pembayaran</a>
+          </div>
+        <?php endif; ?>
       <?php endif; ?>
 
       <section class="grid-2">

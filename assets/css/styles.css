@@ -491,7 +491,8 @@ a {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: 50px;
+
 }
 
 .chip {
@@ -500,6 +501,7 @@ a {
   padding: 8px 10px;
   background: #fff;
   font-size: .95rem;
+  margin-bottom: 50px;
 }
 
 /* Dashboard */

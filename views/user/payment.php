@@ -13,9 +13,11 @@ $paymentHistory = getPaymentHistory($userId);
 $message = '';
 $paymentToken = '';
 $paymentPayload = null;
+$selectedPaymentMethod = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $selectedOrderId = (int) ($_POST['order_id'] ?? 0);
+  $selectedPaymentMethod = trim($_POST['payment_method'] ?? '');
   $selectedOrder = null;
 
   foreach ($unpaidOrders as $order) {
@@ -25,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
   }
 
-  if ($selectedOrder) {
+  if ($selectedOrder && $selectedPaymentMethod) {
     $connection = getConnection();
     $stmt = $connection->prepare('SELECT name, email, phone FROM users WHERE id = ?');
     $stmt->bind_param('i', $userId);
@@ -43,13 +45,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       upsertPaymentRecord(
         (int) $selectedOrder['id'],
         $paymentPayload['transaction_details']['order_id'],
-        $paymentResult['demo'] ? 'DEMO' : 'Midtrans Snap',
+        htmlspecialchars($selectedPaymentMethod),
         (float) $selectedOrder['total_price'],
         'pending'
       );
     }
   } else {
-    $message = 'Pesanan tidak ditemukan atau sudah dibayar.';
+    if (!$selectedPaymentMethod) {
+      $message = 'Pilih metode pembayaran terlebih dahulu.';
+    } else {
+      $message = 'Pesanan tidak ditemukan atau sudah dibayar.';
+    }
   }
 }
 ?>
@@ -61,6 +67,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <title>Pembayaran User</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../assets/css/styles.css">
+  <style>
+    .payment-method-group {
+      margin-bottom: 16px;
+    }
+    .payment-method-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .payment-method-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+    }
+    .payment-option {
+      position: relative;
+      display: block;
+    }
+    .payment-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .payment-option label {
+      display: block;
+      padding: 12px 16px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      background: white;
+    }
+    .payment-option input[type="radio"]:checked + label {
+      border-color: #3b82f6;
+      background-color: rgba(59, 130, 246, 0.08);
+      color: #1e40af;
+    }
+    .payment-option label:hover {
+      border-color: #3b82f6;
+    }
+  </style>
   <?php if ($paymentToken && isMidtransConfigured()): ?>
   <?php $midtrans = midtransConfig(); ?>
   <script src="<?php echo htmlspecialchars($midtrans['is_production'] ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js'); ?>" data-client-key="<?php echo htmlspecialchars($midtrans['client_key']); ?>"></script>
@@ -97,6 +148,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   <?php endforeach; ?>
                 </select>
               </label>
+
+              <div class="payment-method-group">
+                <span class="payment-method-label">Metode Pembayaran</span>
+                <div class="payment-method-options">
+                  <div class="payment-option">
+                    <input type="radio" id="method-qris" name="payment_method" value="QRIS" required>
+                    <label for="method-qris">🔲 QRIS</label>
+                  </div>
+                  <div class="payment-option">
+                    <input type="radio" id="method-transfer" name="payment_method" value="Transfer Bank" required>
+                    <label for="method-transfer">🏦 Transfer Bank</label>
+                  </div>
+                  <div class="payment-option">
+                    <input type="radio" id="method-ewallet" name="payment_method" value="E-Wallet" required>
+                    <label for="method-ewallet">📱 E-Wallet</label>
+                  </div>
+                  <div class="payment-option">
+                    <input type="radio" id="method-va" name="payment_method" value="Virtual Account" required>
+                    <label for="method-va">💳 Virtual Account</label>
+                  </div>
+                  <div class="payment-option">
+                    <input type="radio" id="method-cc" name="payment_method" value="Kartu Kredit" required>
+                    <label for="method-cc">💰 Kartu Kredit</label>
+                  </div>
+                </div>
+              </div>
+
               <button class="btn btn-primary" type="submit">Buat Token Pembayaran</button>
             </form>
           <?php else: ?>
@@ -141,5 +219,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </main>
   </div>
   <script src="../../assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.querySelector('.login-form');
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          const paymentMethod = document.querySelector('input[name="payment_method"]:checked');
+          if (!paymentMethod) {
+            e.preventDefault();
+            alert('Pilih metode pembayaran terlebih dahulu');
+          }
+        });
+      }
+    });
+  </script>
 </body>
 </html>
