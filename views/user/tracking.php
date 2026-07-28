@@ -11,10 +11,11 @@ $orders = getUserOrders((int) $_SESSION['user_id']);
 $currentOrder = $orders[0] ?? null;
 $trackerMap = [
     'menunggu' => 1,
-    'diproses' => 2,
-    'dicuci' => 3,
-    'disetrika' => 4,
-    'selesai' => 5,
+    'diterima' => 2,
+    'diproses' => 3,
+    'dicuci' => 4,
+    'disetrika' => 5,
+    'selesai' => 6,
 ];
 $currentStatus = strtolower((string) ($currentOrder['status'] ?? 'menunggu'));
 $currentStep = $trackerMap[$currentStatus] ?? 1;

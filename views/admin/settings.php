@@ -9,7 +9,6 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== 'admin') 
 }
 
 initSchema();
-seedDemoUsers();
 $connection = getConnection();
 $connection->query("CREATE TABLE IF NOT EXISTS settings (
     id INT AUTO_INCREMENT PRIMARY KEY,

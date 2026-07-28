@@ -54,7 +54,7 @@ function loginUser(string $email, string $password, string $selectedRole = ''): 
         'message' => 'Login berhasil.',
         'role' => $user['role'],
         'name' => $user['name'],
-        'redirect' => appUrl($user['role'] === 'admin' ? 'views/admin/dashboard.php' : 'views/user/dashboard.php')
+        'redirect' => appUrl($user['role'] === 'admin' ? 'views/admin/customers.php' : 'views/user/dashboard.php')
     ];
 }
 
@@ -66,10 +66,9 @@ function seedDemoUsers(): void
     $adminHash = password_hash('admin123', PASSWORD_DEFAULT);
     $userHash = password_hash('user123', PASSWORD_DEFAULT);
 
-    $connection->query("INSERT INTO users (id, name, email, phone, password, role) VALUES
+    $connection->query("INSERT IGNORE INTO users (id, name, email, phone, password, role) VALUES
         (1, 'Administrator', 'admin@laundrypro.id', '081111111111', '$adminHash', 'admin'),
-        (2, 'Customer Demo', 'user@laundrypro.id', '082222222222', '$userHash', 'user')
-        ON DUPLICATE KEY UPDATE name=VALUES(name), phone=VALUES(phone), password=VALUES(password), role=VALUES(role)");
+        (2, 'Customer Demo', 'user@laundrypro.id', '082222222222', '$userHash', 'user')");
 
     $connection->query("INSERT IGNORE INTO packages (id, name, price_per_kg, description) VALUES
         (1, 'Reguler', 7000, 'Cuci + setrika'),

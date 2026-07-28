@@ -43,9 +43,10 @@ function getUserOrders(int $userId): array
 {
     initSchema();
     $connection = getConnection();
-    $stmt = $connection->prepare("SELECT o.id, p.name AS package_name, o.weight, o.total_price, o.status, o.created_at
+    $stmt = $connection->prepare("SELECT o.id, p.name AS package_name, o.weight, o.total_price, o.status, pay.payment_status, o.created_at
         FROM orders o
         JOIN packages p ON p.id=o.package_id
+        LEFT JOIN payments pay ON pay.order_id = o.id
         WHERE o.user_id = ?
         ORDER BY o.created_at DESC");
     $stmt->bind_param('i', $userId);
@@ -88,12 +89,16 @@ function getUserSummary(int $userId): array
     $summary['pending_orders'] = (int) $stmt->get_result()->fetch_row()[0];
     $stmt->close();
 
-    $stmt = $connection->prepare("SELECT status FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 1");
+    $stmt = $connection->prepare("SELECT o.status, pay.payment_status FROM orders o LEFT JOIN payments pay ON pay.order_id = o.id WHERE o.user_id = ? ORDER BY o.created_at DESC LIMIT 1");
     $stmt->bind_param('i', $userId);
     $stmt->execute();
-    $latest = $stmt->get_result()->fetch_row();
+    $latest = $stmt->get_result()->fetch_assoc();
     if ($latest) {
-        $summary['latest_status'] = ucfirst($latest[0]);
+        if (!empty($latest['payment_status'])) {
+            $summary['latest_status'] = $latest['payment_status'];
+        } else {
+            $summary['latest_status'] = $latest['status'];
+        }
     }
     $stmt->close();
 
@@ -130,4 +135,35 @@ function confirmOrder(int $orderId): array
     $connection->close();
     
     return $result;
+}
+
+function updateOrderStatus(int $orderId, string $status): array
+{
+    initSchema();
+    $allowedStatuses = ['menunggu', 'diterima', 'diproses', 'dicuci', 'disetrika', 'selesai'];
+    $status = strtolower(trim($status));
+
+    if (!in_array($status, $allowedStatuses, true)) {
+        return ['success' => false, 'message' => 'Status tidak valid.'];
+    }
+
+    $connection = getConnection();
+    $stmt = $connection->prepare('SELECT id FROM orders WHERE id = ?');
+    $stmt->bind_param('i', $orderId);
+    $stmt->execute();
+    $order = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    if (!$order) {
+        $connection->close();
+        return ['success' => false, 'message' => 'Pesanan tidak ditemukan.'];
+    }
+
+    $stmt = $connection->prepare('UPDATE orders SET status = ? WHERE id = ?');
+    $stmt->bind_param('si', $status, $orderId);
+    $stmt->execute();
+    $stmt->close();
+    $connection->close();
+
+    return ['success' => true, 'message' => 'Status pesanan berhasil diperbarui.'];
 }

@@ -40,7 +40,7 @@ function normalizePaymentStatus(string $status): string
         return 'pending';
     }
 
-    if (in_array($status, ['deny', 'cancel', 'expire', 'failure'], true)) {
+    if (in_array($status, ['failed', 'deny', 'cancel', 'expire', 'failure'], true)) {
         return 'failed';
     }
 
@@ -107,6 +107,54 @@ function upsertPaymentRecord(int $orderId, string $transactionId, string $paymen
     $stmt->execute();
     $stmt->close();
     $connection->close();
+}
+
+function updatePaymentStatus(int $paymentId, string $status): bool
+{
+    ensurePaymentSchema();
+    $status = normalizePaymentStatus($status);
+    $connection = getConnection();
+
+    $stmt = $connection->prepare('SELECT order_id, payment_status FROM payments WHERE id = ?');
+    $stmt->bind_param('i', $paymentId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $order = $result ? $result->fetch_assoc() : null;
+    $stmt->close();
+
+    if (!$order) {
+        $connection->close();
+        return false;
+    }
+
+    $currentStatus = strtolower(trim((string) $order['payment_status']));
+    $orderId = (int) $order['order_id'];
+
+    if ($status === 'settlement' && $currentStatus !== 'pending') {
+        $connection->close();
+        return false;
+    }
+
+    if ($status === 'failed' && $currentStatus === 'failed') {
+        $connection->close();
+        return false;
+    }
+
+    $stmt = $connection->prepare('UPDATE payments SET payment_status = ?, payment_date = CURRENT_TIMESTAMP WHERE id = ?');
+    $stmt->bind_param('si', $status, $paymentId);
+    $updated = $stmt->execute();
+    $stmt->close();
+
+    if ($updated && $status === 'settlement') {
+        $newOrderStatus = 'selesai';
+        $stmt = $connection->prepare('UPDATE orders SET status = ? WHERE id = ?');
+        $stmt->bind_param('si', $newOrderStatus, $orderId);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    $connection->close();
+    return (bool) $updated;
 }
 
 function createPaymentPayload(array $order, array $customer): array

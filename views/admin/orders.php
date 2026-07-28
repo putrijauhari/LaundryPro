@@ -10,13 +10,12 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== 'admin') 
 $message = '';
 $messageType = '';
 
-// Handle AJAX confirmation request
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'confirm_order') {
-    header('Content-Type: application/json');
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_status') {
     $orderId = (int) ($_POST['order_id'] ?? 0);
-    $result = confirmOrder($orderId);
-    echo json_encode($result);
-    exit;
+    $status = trim($_POST['status'] ?? '');
+    $result = updateOrderStatus($orderId, $status);
+    $message = $result['message'];
+    $messageType = $result['success'] ? 'success' : 'error';
 }
 
 $orders = getRecentOrders();
@@ -116,11 +115,16 @@ $pageTitle = 'Manajemen Pesanan';
                 <td>Rp <?php echo number_format((float) $order['total_price'], 0, ',', '.'); ?></td>
                 <td><span class="badge <?php echo $order['status'] === 'selesai' ? 'ok' : 'warn'; ?>"><?php echo htmlspecialchars(ucfirst($order['status'])); ?></span></td>
                 <td>
-                  <?php if ($order['status'] === 'menunggu'): ?>
-                    <button class="btn-confirm" onclick="confirmOrder(<?php echo (int) $order['id']; ?>)">Konfirmasi</button>
-                  <?php else: ?>
-                    <span style="color: #999; font-size: 0.875rem;">-</span>
-                  <?php endif; ?>
+                  <form method="post" style="display:inline-block; margin:0;">
+                    <input type="hidden" name="action" value="update_status">
+                    <input type="hidden" name="order_id" value="<?php echo (int) $order['id']; ?>">
+                    <select name="status" onchange="this.form.submit()" style="padding:6px 8px; border-radius:6px; border:1px solid #ddd; font-size:0.9rem;">
+                      <?php $statuses = ['menunggu' => 'Menunggu', 'diterima' => 'Diterima', 'diproses' => 'Diproses', 'dicuci' => 'Dicuci', 'disetrika' => 'Disetrika', 'selesai' => 'Selesai']; ?>
+                      <?php foreach ($statuses as $value => $label): ?>
+                        <option value="<?php echo $value; ?>"<?php echo $order['status'] === $value ? ' selected' : ''; ?>><?php echo htmlspecialchars($label); ?></option>
+                      <?php endforeach; ?>
+                    </select>
+                  </form>
                 </td>
               </tr>
             <?php endforeach; ?>

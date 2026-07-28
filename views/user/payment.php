@@ -10,6 +10,19 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== 'user') {
 $userId = (int) $_SESSION['user_id'];
 $unpaidOrders = getUnpaidUserOrders($userId);
 $paymentHistory = getPaymentHistory($userId);
+
+function translatePaymentStatus(string $status): string
+{
+  $status = strtolower(trim($status));
+  $map = [
+    'settlement' => 'Terverifikasi',
+    'pending' => 'Menunggu',
+    'failed' => 'Ditolak',
+  ];
+
+  return $map[$status] ?? ucfirst($status);
+}
+
 $message = '';
 $paymentToken = '';
 $paymentPayload = null;
@@ -111,6 +124,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     .payment-option label:hover {
       border-color: #3b82f6;
     }
+    .payment-details {
+      margin-top: 20px;
+      padding: 18px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+    .payment-details h4 {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .payment-detail {
+      display: none;
+    }
+    .payment-detail.active {
+      display: block;
+    }
+    .payment-detail-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .payment-card {
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .payment-card strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+    .payment-card img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
   </style>
   <?php if ($paymentToken && isMidtransConfigured()): ?>
   <?php $midtrans = midtransConfig(); ?>
@@ -168,9 +219,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <input type="radio" id="method-va" name="payment_method" value="Virtual Account" required>
                     <label for="method-va">💳 Virtual Account</label>
                   </div>
-                  <div class="payment-option">
-                    <input type="radio" id="method-cc" name="payment_method" value="Kartu Kredit" required>
-                    <label for="method-cc">💰 Kartu Kredit</label>
+                </div>
+              </div>
+
+              <div class="payment-details" id="payment-details">
+                <h4>Detail Metode Pembayaran</h4>
+                <div class="payment-detail payment-detail--qris" id="detail-qris">
+                  <p>Pilih QRIS untuk membayar dengan aplikasi dompet digital. Gunakan pemindai QR pada aplikasi pembayaran Anda untuk memindai kode di bawah.</p>
+                  <div class="payment-card">
+                    <strong>QRIS</strong>
+                    <p>Gunakan aplikasi dompet digital Anda untuk memindai kode QR berikut.</p>
+                    <img src="../../images/qris.jpg" alt="Kode QRIS" />
+                  </div>
+                </div>
+                <div class="payment-detail payment-detail--transfer" id="detail-transfer">
+                  <p>Pilih transfer bank, lalu gunakan nomor rekening yang ditampilkan untuk menyelesaikan pembayaran.</p>
+                  <div class="payment-card">
+                    <strong>Pilih Bank</strong>
+                    <select name="payment_detail" id="transfer-bank" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;">
+                      <option value="BCA">BCA - 1234567890</option>
+                      <option value="BNI">BNI - 0987654321</option>
+                      <option value="BRI">BRI - 1122334455</option>
+                      <option value="Mandiri">Mandiri - 5566778899</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="payment-detail payment-detail--ewallet" id="detail-ewallet">
+                  <p>Pilih e-wallet yang Anda gunakan untuk pembayaran cepat.</p>
+                  <div class="payment-detail-grid">
+                    <label class="payment-card">
+                      <input type="radio" name="payment_detail" value="GoPay" style="margin-right:8px;"> GoPay
+                    </label>
+                    <label class="payment-card">
+                      <input type="radio" name="payment_detail" value="OVO" style="margin-right:8px;"> OVO
+                    </label>
+                    <label class="payment-card">
+                      <input type="radio" name="payment_detail" value="Dana" style="margin-right:8px;"> Dana
+                    </label>
+                  </div>
+                </div>
+                <div class="payment-detail payment-detail--va" id="detail-va">
+                  <p>Pilih virtual account yang ingin Anda gunakan untuk pembayaran.</p>
+                  <div class="payment-card">
+                    <select name="payment_detail" id="va-provider" style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;">
+                      <option value="BCA VA">BCA VA - 70001</option>
+                      <option value="Mandiri VA">Mandiri VA - 88888</option>
+                      <option value="BNI VA">BNI VA - 90001</option>
+                    </select>
                   </div>
                 </div>
               </div>
@@ -193,7 +288,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <li>Transfer Bank</li>
             <li>E-Wallet</li>
             <li>Virtual Account</li>
-            <li>Kartu Kredit</li>
           </ul>
         </article>
       </section>
@@ -201,15 +295,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <section class="table-card" style="margin-top: 18px;">
         <h3 style="margin-top:0;">Riwayat pembayaran</h3>
         <table>
-          <thead><tr><th>Order</th><th>Paket</th><th>Metode</th><th>Amount</th><th>Status</th><th>Tanggal</th></tr></thead>
+          <thead><tr><th>Pesanan</th><th>Paket</th><th>Metode</th><th>Jumlah</th><th>Status</th><th>Tanggal</th></tr></thead>
           <tbody>
             <?php foreach ($paymentHistory as $payment): ?>
               <tr>
-                <td>#<?php echo (int) $payment['order_id']; ?></td>
+                <td><?php echo (int) $payment['order_id']; ?></td>
                 <td><?php echo htmlspecialchars($payment['package_name']); ?></td>
                 <td><?php echo htmlspecialchars($payment['payment_method'] ?? '-'); ?></td>
                 <td>Rp <?php echo number_format((float) $payment['amount'], 0, ',', '.'); ?></td>
-                <td><span class="badge <?php echo $payment['payment_status'] === 'settlement' ? 'ok' : 'warn'; ?>"><?php echo htmlspecialchars($payment['payment_status']); ?></span></td>
+                <td><span class="badge <?php echo $payment['payment_status'] === 'settlement' ? 'ok' : 'warn'; ?>"><?php echo htmlspecialchars(translatePaymentStatus($payment['payment_status'] ?? '')); ?></span></td>
                 <td><?php echo htmlspecialchars($payment['payment_date']); ?></td>
               </tr>
             <?php endforeach; ?>
@@ -222,6 +316,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const form = document.querySelector('.login-form');
+      const details = document.getElementById('payment-details');
+      const qrisDetail = document.getElementById('detail-qris');
+      const transferDetail = document.getElementById('detail-transfer');
+      const ewalletDetail = document.getElementById('detail-ewallet');
+      const vaDetail = document.getElementById('detail-va');
+      const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
+
+      const hideAllDetails = () => {
+        qrisDetail.classList.remove('active');
+        transferDetail.classList.remove('active');
+        ewalletDetail.classList.remove('active');
+        vaDetail.classList.remove('active');
+      };
+
+      const showDetail = (method) => {
+        hideAllDetails();
+        if (method === 'QRIS') {
+          qrisDetail.classList.add('active');
+        } else if (method === 'Transfer Bank') {
+          transferDetail.classList.add('active');
+        } else if (method === 'E-Wallet') {
+          ewalletDetail.classList.add('active');
+        } else if (method === 'Virtual Account') {
+          vaDetail.classList.add('active');
+        }
+      };
+
+      paymentRadios.forEach((radio) => {
+        radio.addEventListener('change', () => {
+          showDetail(radio.value);
+        });
+      });
+
+      const selectedMethod = document.querySelector('input[name="payment_method"]:checked');
+      if (selectedMethod) {
+        showDetail(selectedMethod.value);
+      }
+
       if (form) {
         form.addEventListener('submit', (e) => {
           const paymentMethod = document.querySelector('input[name="payment_method"]:checked');

@@ -12,6 +12,23 @@ $userId = (int) $_SESSION['user_id'];
 $userOrders = getUserOrders($userId);
 $userSummary = getUserSummary($userId);
 $pageTitle = 'Dashboard User';
+
+function translateOrderStatus(string $status): string
+{
+    $status = strtolower(trim($status));
+    return match ($status) {
+        'menunggu' => 'Menunggu',
+        'diterima' => 'Diterima',
+        'diproses' => 'Diproses',
+        'dicuci' => 'Dicuci',
+        'disetrika' => 'Disetrika',
+        'selesai' => 'Selesai',
+        'pending' => 'Menunggu',
+        'failed' => 'Ditolak',
+        'settlement' => 'Terverifikasi',
+        default => ucfirst($status),
+    };
+}
 ?>
 <!doctype html>
 <html lang="id">
@@ -52,7 +69,7 @@ $pageTitle = 'Dashboard User';
         <article class="stat-card"><div class="label">Total Transaksi</div><div class="value"><?php echo number_format($userSummary['total_orders'], 0, ',', '.'); ?></div></article>
         <article class="stat-card"><div class="label">Pesanan Aktif</div><div class="value"><?php echo number_format($userSummary['active_orders'], 0, ',', '.'); ?></div></article>
         <article class="stat-card"><div class="label">Belum Dibayar</div><div class="value"><?php echo number_format($userSummary['pending_orders'], 0, ',', '.'); ?></div></article>
-        <article class="stat-card"><div class="label">Status</div><div class="value"><?php echo htmlspecialchars($userSummary['latest_status']); ?></div></article>
+        <article class="stat-card"><div class="label">Status</div><div class="value"><?php echo htmlspecialchars(translateOrderStatus($userSummary['latest_status'])); ?></div></article>
       </section>
 
       <section class="grid-2">
@@ -64,26 +81,19 @@ $pageTitle = 'Dashboard User';
             </thead>
             <tbody>
               <?php foreach ($userOrders as $order): ?>
+                <?php $displayStatus = $order['payment_status'] ? $order['payment_status'] : $order['status']; ?>
+                <?php $badgeClass = strtolower($displayStatus) === 'settlement' || strtolower($displayStatus) === 'selesai' ? 'ok' : 'warn'; ?>
                 <tr>
-                  <td>#<?php echo (int) $order['id']; ?></td>
+                  <td><?php echo (int) $order['id']; ?></td>
                   <td><?php echo htmlspecialchars($order['package_name']); ?></td>
                   <td><?php echo number_format((float) $order['weight'], 2, ',', '.'); ?> kg</td>
-                  <td><span class="badge <?php echo $order['status'] === 'selesai' ? 'ok' : 'warn'; ?>"><?php echo htmlspecialchars(ucfirst($order['status'])); ?></span></td>
+                  <td><span class="badge <?php echo $badgeClass; ?>"><?php echo htmlspecialchars(translateOrderStatus($displayStatus)); ?></span></td>
                 </tr>
               <?php endforeach; ?>
             </tbody>
           </table>
         </article>
 
-        <article class="calendar-card">
-          <h3 style="margin-top:0;">Tracking</h3>
-          <div class="tracker-box">
-            <div class="tracker-step done">Pesanan diterima</div>
-            <div class="tracker-step done">Sedang dicuci</div>
-            <div class="tracker-step active">Disetrika</div>
-            <div class="tracker-step">Siap diambil</div>
-          </div>
-        </article>
       </section>
     </main>
   </div>
