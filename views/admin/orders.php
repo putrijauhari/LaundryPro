@@ -108,7 +108,7 @@ $pageTitle = 'Manajemen Pesanan';
           <tbody>
             <?php foreach ($orders as $order): ?>
               <tr>
-                <td>#<?php echo (int) $order['id']; ?></td>
+                <td><?php echo (int) $order['id']; ?></td>
                 <td><?php echo htmlspecialchars($order['name']); ?></td>
                 <td><?php echo htmlspecialchars($order['package_name']); ?></td>
                 <td><?php echo number_format((float) $order['weight'], 2, ',', '.'); ?> kg</td>
@@ -119,7 +119,7 @@ $pageTitle = 'Manajemen Pesanan';
                     <input type="hidden" name="action" value="update_status">
                     <input type="hidden" name="order_id" value="<?php echo (int) $order['id']; ?>">
                     <select name="status" onchange="this.form.submit()" style="padding:6px 8px; border-radius:6px; border:1px solid #ddd; font-size:0.9rem;">
-                      <?php $statuses = ['menunggu' => 'Menunggu', 'diterima' => 'Diterima', 'diproses' => 'Diproses', 'dicuci' => 'Dicuci', 'disetrika' => 'Disetrika', 'selesai' => 'Selesai']; ?>
+                      <?php $statuses = ['menunggu' => 'Menunggu', 'diterima' => 'Diterima', 'diproses' => 'Diproses', 'dicuci' => 'Dicuci', 'disetrika' => 'Disetrika', 'dikirim' => 'Dikirim', 'selesai' => 'Selesai']; ?>
                       <?php foreach ($statuses as $value => $label): ?>
                         <option value="<?php echo $value; ?>"<?php echo $order['status'] === $value ? ' selected' : ''; ?>><?php echo htmlspecialchars($label); ?></option>
                       <?php endforeach; ?>

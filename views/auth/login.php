@@ -12,6 +12,11 @@ if (isset($_GET['setup']) && $_GET['setup'] === 'success') {
   $loginStatus = 'success';
 }
 
+if (isset($_GET['registered']) && $_GET['registered'] === '1') {
+  $loginMessage = 'Pendaftaran berhasil. Silakan masuk menggunakan akun Anda.';
+  $loginStatus = 'success';
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $result = loginUser($_POST['email'] ?? '', $_POST['password'] ?? '', $_POST['role'] ?? '');
   $loginMessage = $result['message'];
@@ -103,6 +108,7 @@ $pageTitle = 'Masuk ke LaundryPro';
           </div>
           <button class="btn btn-primary" type="submit">Masuk</button>
           <a class="btn btn-secondary" href="../user/dashboard.php">Lihat dashboard user</a>
+          <a style="display:inline-block; margin-left:8px;" href="register.php">Belum punya akun? Daftar</a>
         </form>
       </div>
     </section>

@@ -15,7 +15,8 @@ $trackerMap = [
     'diproses' => 3,
     'dicuci' => 4,
     'disetrika' => 5,
-    'selesai' => 6,
+    'dikirim' => 6,
+    'selesai' => 7,
 ];
 $currentStatus = strtolower((string) ($currentOrder['status'] ?? 'menunggu'));
 $currentStep = $trackerMap[$currentStatus] ?? 1;
@@ -62,7 +63,8 @@ $currentStep = $trackerMap[$currentStatus] ?? 1;
           <div class="tracker-step <?php echo $currentStep >= 3 ? 'done' : ''; ?> <?php echo $currentStep === 3 ? 'active' : ''; ?>">Dicuci</div>
           <div class="tracker-step <?php echo $currentStep >= 4 ? 'done' : ''; ?> <?php echo $currentStep === 4 ? 'active' : ''; ?>">Disetrika</div>
           <div class="tracker-step <?php echo $currentStep >= 5 ? 'done' : ''; ?> <?php echo $currentStep === 5 ? 'active' : ''; ?>">Siap diambil</div>
-          <div class="tracker-step <?php echo $currentStep >= 6 ? 'done' : ''; ?> <?php echo $currentStep === 6 ? 'active' : ''; ?>">Selesai</div>
+           <div class="tracker-step <?php echo $currentStep >= 6 ? 'done' : ''; ?> <?php echo $currentStep === 6 ? 'active' : ''; ?>">Dikirim</div>
+          <div class="tracker-step <?php echo $currentStep >= 7 ? 'done' : ''; ?> <?php echo $currentStep === 7 ? 'active' : ''; ?>">Selesai</div>
         </article>
       </section>
     </main>

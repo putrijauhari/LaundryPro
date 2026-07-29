@@ -99,3 +99,38 @@ function seedDemoUsers(): void
 
     $connection->close();
 }
+
+function registerUser(string $name, string $email, string $password, string $phone = ''): array
+{
+    initSchema();
+
+    $connection = getConnection();
+
+    // Check existing
+    $stmt = $connection->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
+    $stmt->bind_param('s', $email);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $existing = $result->fetch_assoc();
+    $stmt->close();
+
+    if ($existing) {
+        $connection->close();
+        return ['success' => false, 'message' => 'Email sudah terdaftar. Silakan gunakan email lain atau masuk.'];
+    }
+
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+
+    $stmt = $connection->prepare('INSERT INTO users (name, email, phone, password, role) VALUES (?, ?, ?, ?, ?)');
+    $role = 'user';
+    $stmt->bind_param('sssss', $name, $email, $phone, $hash, $role);
+    $ok = $stmt->execute();
+    $stmt->close();
+    $connection->close();
+
+    if (!$ok) {
+        return ['success' => false, 'message' => 'Gagal mendaftar. Silakan coba lagi.'];
+    }
+
+    return ['success' => true, 'message' => 'Pendaftaran berhasil. Silakan masuk.', 'redirect' => appUrl('views/auth/login.php?registered=1')];
+}

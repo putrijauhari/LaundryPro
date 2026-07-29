@@ -28,7 +28,7 @@ unset($_SESSION['payment_message']);
 ensurePaymentSchema();
 $connection = getConnection();
 
-$result = $connection->query("SELECT p.id, o.id AS order_no, u.name, p.payment_method, p.amount, p.payment_status, p.payment_date
+$result = $connection->query("SELECT p.id, o.id AS order_no, u.name, p.payment_method, p.amount, p.payment_status, p.proof_file, p.payment_date
     FROM payments p
     JOIN orders o ON o.id = p.order_id
     JOIN users u ON u.id = o.user_id
@@ -80,7 +80,7 @@ function translatePaymentStatus(string $status): string
           <div class="chip" style="margin-bottom:10px;background:rgba(59,130,246,0.08);color:#1d4ed8;border-color:rgba(59,130,246,0.2);"><?php echo htmlspecialchars($message); ?></div>
         <?php endif; ?>
         <table>
-          <thead><tr><th>ID</th><th>Pelanggan</th><th>Metode</th><th>Jumlah</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>ID</th><th>Pelanggan</th><th>Metode</th><th>Jumlah</th><th>Status</th><th>Bukti</th><th>Tanggal</th><th>Aksi</th></tr></thead>
           <tbody>
             <?php foreach ($payments as $payment): ?>
               <tr>
@@ -89,6 +89,13 @@ function translatePaymentStatus(string $status): string
                 <td><?php echo htmlspecialchars($payment['payment_method']); ?></td>
                 <td>Rp <?php echo number_format((float) $payment['amount'], 0, ',', '.'); ?></td>
                 <td><span class="badge <?php echo strtolower($payment['payment_status']) === 'settlement' ? 'ok' : 'warn'; ?>"><?php echo htmlspecialchars(translatePaymentStatus($payment['payment_status'])); ?></span></td>
+                <td>
+                  <?php if (!empty($payment['proof_file'])): ?>
+                    <a href="../../<?php echo htmlspecialchars($payment['proof_file']); ?>" target="_blank">Lihat</a>
+                  <?php else: ?>
+                    -
+                  <?php endif; ?>
+                </td>
                 <td><?php echo htmlspecialchars($payment['payment_date']); ?></td>
                 <td>
                   <?php $statusLower = strtolower($payment['payment_status']); ?>

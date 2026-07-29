@@ -41,27 +41,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   }
 
   if ($selectedOrder && $selectedPaymentMethod) {
-    $connection = getConnection();
-    $stmt = $connection->prepare('SELECT name, email, phone FROM users WHERE id = ?');
-    $stmt->bind_param('i', $userId);
-    $stmt->execute();
-    $customer = $stmt->get_result()->fetch_assoc();
-    $stmt->close();
-    $connection->close();
+    $proofResult = savePaymentProofFile($_FILES['payment_proof'] ?? ['error' => UPLOAD_ERR_NO_FILE]);
+    if (!$proofResult['success']) {
+      $message = $proofResult['message'];
+    } else {
+      $proofPath = $proofResult['path'];
 
-    $paymentPayload = createPaymentPayload($selectedOrder, $customer);
-    $paymentResult = requestMidtransToken($paymentPayload);
-    $paymentToken = $paymentResult['token'] ?? '';
-    $message = $paymentResult['message'];
+      $connection = getConnection();
+      $stmt = $connection->prepare('SELECT name, email, phone FROM users WHERE id = ?');
+      $stmt->bind_param('i', $userId);
+      $stmt->execute();
+      $customer = $stmt->get_result()->fetch_assoc();
+      $stmt->close();
+      $connection->close();
 
-    if ($paymentToken !== '') {
-      upsertPaymentRecord(
-        (int) $selectedOrder['id'],
-        $paymentPayload['transaction_details']['order_id'],
-        htmlspecialchars($selectedPaymentMethod),
-        (float) $selectedOrder['total_price'],
-        'pending'
-      );
+      $paymentPayload = createPaymentPayload($selectedOrder, $customer);
+      $paymentResult = requestMidtransToken($paymentPayload);
+      $paymentToken = $paymentResult['token'] ?? '';
+      $message = $paymentResult['message'];
+
+      if ($paymentToken !== '') {
+        upsertPaymentRecord(
+          (int) $selectedOrder['id'],
+          $paymentPayload['transaction_details']['order_id'],
+          htmlspecialchars($selectedPaymentMethod),
+          (float) $selectedOrder['total_price'],
+          'pending',
+          $proofPath
+        );
+      }
     }
   } else {
     if (!$selectedPaymentMethod) {
@@ -162,6 +170,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       border-radius: 8px;
       margin-top: 8px;
     }
+    .payment-card.qris-card img {
+      max-width: 220px;
+      margin: 0 auto;
+      display: block;
+    }
   </style>
   <?php if ($paymentToken && isMidtransConfigured()): ?>
   <?php $midtrans = midtransConfig(); ?>
@@ -191,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <article class="table-card">
           <h3 style="margin-top:0;">Pilih tagihan</h3>
           <?php if ($unpaidOrders): ?>
-            <form class="login-form" method="post" action="payment.php">
+            <form class="login-form" method="post" action="payment.php" enctype="multipart/form-data">
               <label>Pesanan
                 <select name="order_id" required>
                   <?php foreach ($unpaidOrders as $order): ?>
@@ -226,7 +239,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <h4>Detail Metode Pembayaran</h4>
                 <div class="payment-detail payment-detail--qris" id="detail-qris">
                   <p>Pilih QRIS untuk membayar dengan aplikasi dompet digital. Gunakan pemindai QR pada aplikasi pembayaran Anda untuk memindai kode di bawah.</p>
-                  <div class="payment-card">
+                  <div class="payment-card qris-card">
                     <strong>QRIS</strong>
                     <p>Gunakan aplikasi dompet digital Anda untuk memindai kode QR berikut.</p>
                     <img src="../../images/qris.jpg" alt="Kode QRIS" />
@@ -270,7 +283,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
               </div>
 
-              <button class="btn btn-primary" type="submit">Buat Token Pembayaran</button>
+              <div style="margin-top: 18px;">
+                <label style="display:block; margin-bottom: 10px; font-weight:600;">Unggah Bukti Pembayaran (opsional)</label>
+                <input type="file" name="payment_proof" accept="image/jpeg,image/png,application/pdf" />
+                <p style="margin: 8px 0 0; color: var(--muted); font-size: .92rem;">File JPG/PNG/PDF maksimal 5MB.</p>
+              </div>
+              <button class="btn btn-primary" type="submit" style="margin-top:12px;">Buat Token Pembayaran</button>
             </form>
           <?php else: ?>
             <p>Semua pesanan sudah dibayar atau belum ada pesanan terbuka.</p>
@@ -295,7 +313,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <section class="table-card" style="margin-top: 18px;">
         <h3 style="margin-top:0;">Riwayat pembayaran</h3>
         <table>
-          <thead><tr><th>Pesanan</th><th>Paket</th><th>Metode</th><th>Jumlah</th><th>Status</th><th>Tanggal</th></tr></thead>
+          <thead><tr><th>Pesanan</th><th>Paket</th><th>Metode</th><th>Jumlah</th><th>Status</th><th>Bukti</th><th>Tanggal</th></tr></thead>
           <tbody>
             <?php foreach ($paymentHistory as $payment): ?>
               <tr>
@@ -304,6 +322,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <td><?php echo htmlspecialchars($payment['payment_method'] ?? '-'); ?></td>
                 <td>Rp <?php echo number_format((float) $payment['amount'], 0, ',', '.'); ?></td>
                 <td><span class="badge <?php echo $payment['payment_status'] === 'settlement' ? 'ok' : 'warn'; ?>"><?php echo htmlspecialchars(translatePaymentStatus($payment['payment_status'] ?? '')); ?></span></td>
+                <td>
+                  <?php if (!empty($payment['proof_file'])): ?>
+                    <a href="../../<?php echo htmlspecialchars($payment['proof_file']); ?>" target="_blank">Lihat</a>
+                  <?php else: ?>
+                    -
+                  <?php endif; ?>
+                </td>
                 <td><?php echo htmlspecialchars($payment['payment_date']); ?></td>
               </tr>
             <?php endforeach; ?>

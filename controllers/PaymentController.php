@@ -15,11 +15,52 @@ function ensurePaymentSchema(): void
         payment_method VARCHAR(50) DEFAULT NULL,
         amount DECIMAL(12,2) NOT NULL DEFAULT 0,
         payment_status VARCHAR(30) NOT NULL DEFAULT 'pending',
+        proof_file VARCHAR(255) DEFAULT NULL,
         payment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (order_id) REFERENCES orders(id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
+    $result = $connection->query("SHOW COLUMNS FROM payments LIKE 'proof_file'");
+    if (!$result || $result->num_rows === 0) {
+        $connection->query("ALTER TABLE payments ADD COLUMN proof_file VARCHAR(255) DEFAULT NULL");
+    }
+
     $connection->close();
+}
+
+function savePaymentProofFile(array $file): array
+{
+    if ($file['error'] === UPLOAD_ERR_NO_FILE) {
+        return ['success' => true, 'path' => null, 'message' => ''];
+    }
+
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        return ['success' => false, 'path' => null, 'message' => 'Gagal mengunggah bukti pembayaran.'];
+    }
+
+    $allowedExt = ['jpg', 'jpeg', 'png', 'pdf'];
+    $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($fileExt, $allowedExt, true)) {
+        return ['success' => false, 'path' => null, 'message' => 'Format file tidak didukung. Gunakan JPG, PNG, atau PDF.'];
+    }
+
+    if ($file['size'] > 5 * 1024 * 1024) {
+        return ['success' => false, 'path' => null, 'message' => 'Ukuran file maksimal 5 MB.'];
+    }
+
+    $uploadDir = __DIR__ . '/../images/payments';
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
+
+    $fileName = uniqid('pay_', true) . '.' . $fileExt;
+    $filePath = $uploadDir . '/' . $fileName;
+
+    if (!move_uploaded_file($file['tmp_name'], $filePath)) {
+        return ['success' => false, 'path' => null, 'message' => 'Gagal menyimpan bukti pembayaran.'];
+    }
+
+    return ['success' => true, 'path' => 'images/payments/' . $fileName, 'message' => ''];
 }
 
 function isMidtransConfigured(): bool
@@ -60,11 +101,11 @@ function getUnpaidUserOrders(int $userId): array
 {
     ensurePaymentSchema();
     $connection = getConnection();
-    $stmt = $connection->prepare("SELECT o.id, p.name AS package_name, o.weight, o.total_price, o.status, o.created_at
+    $stmt = $connection->prepare("SELECT o.id, p.name AS package_name, o.weight, o.total_price, o.status, o.created_at, pay.payment_status, pay.proof_file
         FROM orders o
         JOIN packages p ON p.id = o.package_id
         LEFT JOIN payments pay ON pay.order_id = o.id
-        WHERE o.user_id = ? AND pay.id IS NULL
+        WHERE o.user_id = ? AND (pay.id IS NULL OR pay.payment_status <> 'settlement')
         ORDER BY o.created_at DESC");
     $stmt->bind_param('i', $userId);
     $stmt->execute();
@@ -80,7 +121,7 @@ function getPaymentHistory(int $userId): array
 {
     ensurePaymentSchema();
     $connection = getConnection();
-    $stmt = $connection->prepare("SELECT pay.id, pay.transaction_id, pay.payment_method, pay.amount, pay.payment_status, pay.payment_date, o.id AS order_id, p.name AS package_name
+    $stmt = $connection->prepare("SELECT pay.id, pay.transaction_id, pay.payment_method, pay.amount, pay.payment_status, pay.payment_date, pay.proof_file, o.id AS order_id, p.name AS package_name
         FROM payments pay
         JOIN orders o ON o.id = pay.order_id
         JOIN packages p ON p.id = o.package_id
@@ -96,14 +137,14 @@ function getPaymentHistory(int $userId): array
     return $history;
 }
 
-function upsertPaymentRecord(int $orderId, string $transactionId, string $paymentMethod, float $amount, string $status): void
+function upsertPaymentRecord(int $orderId, string $transactionId, string $paymentMethod, float $amount, string $status, ?string $proofFile = null): void
 {
     ensurePaymentSchema();
     $connection = getConnection();
-    $stmt = $connection->prepare("INSERT INTO payments (order_id, transaction_id, payment_method, amount, payment_status)
-        VALUES (?, ?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE transaction_id = VALUES(transaction_id), payment_method = VALUES(payment_method), amount = VALUES(amount), payment_status = VALUES(payment_status), payment_date = CURRENT_TIMESTAMP");
-    $stmt->bind_param('issds', $orderId, $transactionId, $paymentMethod, $amount, $status);
+    $stmt = $connection->prepare("INSERT INTO payments (order_id, transaction_id, payment_method, amount, payment_status, proof_file)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE transaction_id = VALUES(transaction_id), payment_method = VALUES(payment_method), amount = VALUES(amount), payment_status = VALUES(payment_status), proof_file = VALUES(proof_file), payment_date = CURRENT_TIMESTAMP");
+    $stmt->bind_param('issdss', $orderId, $transactionId, $paymentMethod, $amount, $status, $proofFile);
     $stmt->execute();
     $stmt->close();
     $connection->close();

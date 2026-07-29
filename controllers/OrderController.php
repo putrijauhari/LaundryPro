@@ -23,6 +23,69 @@ function getDashboardStats(): array
     return $stats;
 }
 
+function getOrdersByUserSummary(): array
+{
+    initSchema();
+    $connection = getConnection();
+
+    $result = $connection->query("SELECT u.id, u.name, u.email, COUNT(o.id) AS total_orders, COALESCE(SUM(o.total_price),0) AS total_spent
+        FROM users u
+        JOIN orders o ON o.user_id = u.id
+        WHERE u.role = 'user'
+        GROUP BY u.id
+        ORDER BY total_orders DESC, total_spent DESC, u.name ASC");
+
+    $summary = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+    $connection->close();
+
+    return $summary;
+}
+
+function getDailyOrderSummary(): array
+{
+    initSchema();
+    $connection = getConnection();
+
+    $result = $connection->query("SELECT DATE(created_at) AS order_date, COUNT(*) AS total_orders, COALESCE(SUM(total_price),0) AS total_revenue
+        FROM orders
+        GROUP BY DATE(created_at)
+        ORDER BY order_date DESC");
+
+    $summary = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+    $connection->close();
+
+    return $summary;
+}
+
+function getOrderTotals(): array
+{
+    initSchema();
+    $connection = getConnection();
+
+    $result = $connection->query("SELECT COUNT(*) AS total_orders, COALESCE(SUM(total_price),0) AS total_revenue FROM orders");
+    $totals = $result ? $result->fetch_assoc() : ['total_orders' => 0, 'total_revenue' => 0];
+
+    $connection->close();
+
+    return $totals;
+}
+
+function getMonthlyRevenueSummary(): array
+{
+    initSchema();
+    $connection = getConnection();
+
+    $result = $connection->query("SELECT DATE_FORMAT(created_at, '%Y-%m') AS period, COUNT(*) AS total_orders, COALESCE(SUM(total_price),0) AS revenue
+        FROM orders
+        GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+        ORDER BY period DESC LIMIT 6");
+
+    $summary = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+    $connection->close();
+
+    return $summary;
+}
+
 function getRecentOrders(): array
 {
     initSchema();

@@ -185,8 +185,9 @@ $siteName = 'LaundryPro';
             <h3 class="text-xl font-bold text-zinc-900">Reguler</h3>
             <p class="mt-3 text-4xl font-extrabold tracking-tight text-zinc-900">Rp 7.000<span class="text-base font-medium text-zinc-500">/kg</span></p>
             <ul class="mt-4 space-y-2 text-zinc-600">
-              <li>• Cuci + setrika</li>
-              <li>• Estimasi 24 jam</li>
+              <li>• Cuci + Lipat</li>
+              <li>• Estimasi 3 Hari</li>
+              <li>• Deterjen & pewangi standar</li>
               <li>• Notifikasi status</li>
             </ul>
             <a href="views/auth/login.php" class="mt-6 inline-flex w-full items-center justify-center rounded-full border border-zinc-900 px-4 py-3 text-sm font-semibold text-zinc-900">Pilih Paket</a>
@@ -195,19 +196,23 @@ $siteName = 'LaundryPro';
             <h3 class="text-xl font-bold">Express</h3>
             <p class="mt-3 text-4xl font-extrabold tracking-tight">Rp 10.000<span class="text-base font-medium text-cyan-100">/kg</span></p>
             <ul class="mt-4 space-y-2 text-cyan-50">
-              <li>• Proses 6–8 jam</li>
-              <li>• Prioritas antrian</li>
-              <li>• Gratis pengambilan</li>
+              <li>• Cuci + Lipat + Setrika</li>
+              <li>• Estimasi 2 Hari</li>
+              <li>• Deterjen premium</li>
+              <li>• Prioritas antrean</li>
+              <li>• Notifikasi status</li>
             </ul>
             <a href="views/auth/login.php" class="mt-6 inline-flex w-full items-center justify-center rounded-full bg-white px-4 py-3 text-sm font-semibold text-zinc-900">Pilih Paket</a>
           </article>
           <article class="rounded-[28px] border border-zinc-200 bg-white p-6 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
             <h3 class="text-xl font-bold text-zinc-900">Premium</h3>
-            <p class="mt-3 text-4xl font-extrabold tracking-tight text-zinc-900">Rp 14.000<span class="text-base font-medium text-zinc-500">/kg</span></p>
+            <p class="mt-3 text-4xl font-extrabold tracking-tight text-zinc-900">Rp 18.000<span class="text-base font-medium text-zinc-500">/kg</span></p>
             <ul class="mt-4 space-y-2 text-zinc-600">
-              <li>• Detergen premium</li>
-              <li>• Dry cleaning</li>
-              <li>• Invoice digital</li>
+              <li>• Cuci + Lipat + Setrika</li>
+              <li>• Deterjen & pewangi premium</li>
+              <li>•Gratis pengambilan & pengantaran</li>
+              <li>• Selesai dalam 5-6 Jam</li>
+              <li>• Notifikasi status</li>
             </ul>
             <a href="views/auth/login.php" class="mt-6 inline-flex w-full items-center justify-center rounded-full border border-zinc-900 px-4 py-3 text-sm font-semibold text-zinc-900">Pilih Paket</a>
           </article>
