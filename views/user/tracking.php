@@ -17,6 +17,7 @@ $trackerMap = [
     'disetrika' => 5,
     'dikirim' => 6,
     'selesai' => 7,
+    'ditolak' => 0,
 ];
 $currentStatus = strtolower((string) ($currentOrder['status'] ?? 'menunggu'));
 $currentStep = $trackerMap[$currentStatus] ?? 1;
@@ -52,19 +53,23 @@ $currentStep = $trackerMap[$currentStatus] ?? 1;
           <?php if ($currentOrder): ?>
             <p><strong>Order:</strong> #<?php echo (int) $currentOrder['id']; ?></p>
             <p><strong>Paket:</strong> <?php echo htmlspecialchars($currentOrder['package_name']); ?></p>
-            <p><strong>Status:</strong> <?php echo htmlspecialchars(ucfirst($currentOrder['status'])); ?></p>
+            <p><strong>Status:</strong> <?php echo htmlspecialchars($currentOrder['status'] === 'ditolak' ? 'Pesanan ditolak' : ucfirst($currentOrder['status'])); ?></p>
           <?php else: ?>
             <p>Belum ada pesanan.</p>
           <?php endif; ?>
         </article>
         <article class="tracker-box">
-          <div class="tracker-step <?php echo $currentStep >= 1 ? 'done' : ''; ?>">Pesanan diterima</div>
-          <div class="tracker-step <?php echo $currentStep >= 2 ? 'done' : ''; ?>">Sedang diproses</div>
-          <div class="tracker-step <?php echo $currentStep >= 3 ? 'done' : ''; ?> <?php echo $currentStep === 3 ? 'active' : ''; ?>">Dicuci</div>
-          <div class="tracker-step <?php echo $currentStep >= 4 ? 'done' : ''; ?> <?php echo $currentStep === 4 ? 'active' : ''; ?>">Disetrika</div>
-          <div class="tracker-step <?php echo $currentStep >= 5 ? 'done' : ''; ?> <?php echo $currentStep === 5 ? 'active' : ''; ?>">Siap diambil</div>
-           <div class="tracker-step <?php echo $currentStep >= 6 ? 'done' : ''; ?> <?php echo $currentStep === 6 ? 'active' : ''; ?>">Dikirim</div>
-          <div class="tracker-step <?php echo $currentStep >= 7 ? 'done' : ''; ?> <?php echo $currentStep === 7 ? 'active' : ''; ?>">Selesai</div>
+          <?php if ($currentStatus === 'ditolak'): ?>
+            <div class="tracker-step active" style="width:100%;">Pesanan Anda telah ditolak oleh admin.</div>
+          <?php else: ?>
+            <div class="tracker-step <?php echo $currentStep >= 1 ? 'done' : ''; ?>">Pesanan diterima</div>
+            <div class="tracker-step <?php echo $currentStep >= 2 ? 'done' : ''; ?>">Sedang diproses</div>
+            <div class="tracker-step <?php echo $currentStep >= 3 ? 'done' : ''; ?> <?php echo $currentStep === 3 ? 'active' : ''; ?>">Dicuci</div>
+            <div class="tracker-step <?php echo $currentStep >= 4 ? 'done' : ''; ?> <?php echo $currentStep === 4 ? 'active' : ''; ?>">Disetrika</div>
+            <div class="tracker-step <?php echo $currentStep >= 5 ? 'done' : ''; ?> <?php echo $currentStep === 5 ? 'active' : ''; ?>">Siap diambil</div>
+            <div class="tracker-step <?php echo $currentStep >= 6 ? 'done' : ''; ?> <?php echo $currentStep === 6 ? 'active' : ''; ?>">Dikirim</div>
+            <div class="tracker-step <?php echo $currentStep >= 7 ? 'done' : ''; ?> <?php echo $currentStep === 7 ? 'active' : ''; ?>">Selesai</div>
+          <?php endif; ?>
         </article>
       </section>
     </main>

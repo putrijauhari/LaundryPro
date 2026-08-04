@@ -157,11 +157,7 @@ function getUserSummary(int $userId): array
     $stmt->execute();
     $latest = $stmt->get_result()->fetch_assoc();
     if ($latest) {
-        if (!empty($latest['payment_status'])) {
-            $summary['latest_status'] = $latest['payment_status'];
-        } else {
-            $summary['latest_status'] = $latest['status'];
-        }
+        $summary['latest_status'] = $latest['status'] === 'ditolak' ? $latest['status'] : ($latest['payment_status'] ?: $latest['status']);
     }
     $stmt->close();
 
@@ -203,7 +199,7 @@ function confirmOrder(int $orderId): array
 function updateOrderStatus(int $orderId, string $status): array
 {
     initSchema();
-    $allowedStatuses = ['menunggu', 'diterima', 'diproses', 'dicuci', 'disetrika', 'selesai'];
+    $allowedStatuses = ['menunggu', 'diterima', 'diproses', 'dicuci', 'disetrika', 'dikirim', 'selesai', 'ditolak'];
     $status = strtolower(trim($status));
 
     if (!in_array($status, $allowedStatuses, true)) {

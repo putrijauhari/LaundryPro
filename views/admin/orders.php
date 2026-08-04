@@ -113,13 +113,13 @@ $pageTitle = 'Manajemen Pesanan';
                 <td><?php echo htmlspecialchars($order['package_name']); ?></td>
                 <td><?php echo number_format((float) $order['weight'], 2, ',', '.'); ?> kg</td>
                 <td>Rp <?php echo number_format((float) $order['total_price'], 0, ',', '.'); ?></td>
-                <td><span class="badge <?php echo $order['status'] === 'selesai' ? 'ok' : 'warn'; ?>"><?php echo htmlspecialchars(ucfirst($order['status'])); ?></span></td>
+                <td><span class="badge <?php echo $order['status'] === 'selesai' ? 'ok' : ($order['status'] === 'ditolak' ? 'danger' : 'warn'); ?>"><?php echo htmlspecialchars($order['status'] === 'ditolak' ? 'Pesanan ditolak' : ucfirst($order['status'])); ?></span></td>
                 <td>
                   <form method="post" style="display:inline-block; margin:0;">
                     <input type="hidden" name="action" value="update_status">
                     <input type="hidden" name="order_id" value="<?php echo (int) $order['id']; ?>">
                     <select name="status" onchange="this.form.submit()" style="padding:6px 8px; border-radius:6px; border:1px solid #ddd; font-size:0.9rem;">
-                      <?php $statuses = ['menunggu' => 'Menunggu', 'diterima' => 'Diterima', 'diproses' => 'Diproses', 'dicuci' => 'Dicuci', 'disetrika' => 'Disetrika', 'dikirim' => 'Dikirim', 'selesai' => 'Selesai']; ?>
+                      <?php $statuses = ['menunggu' => 'Menunggu', 'diterima' => 'Diterima', 'diproses' => 'Diproses', 'dicuci' => 'Dicuci', 'disetrika' => 'Disetrika', 'dikirim' => 'Dikirim', 'selesai' => 'Selesai', 'ditolak' => 'Tolak']; ?>
                       <?php foreach ($statuses as $value => $label): ?>
                         <option value="<?php echo $value; ?>"<?php echo $order['status'] === $value ? ' selected' : ''; ?>><?php echo htmlspecialchars($label); ?></option>
                       <?php endforeach; ?>

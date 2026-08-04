@@ -22,9 +22,11 @@ function translateOrderStatus(string $status): string
         'diproses' => 'Diproses',
         'dicuci' => 'Dicuci',
         'disetrika' => 'Disetrika',
+        'dikirim' => 'Dikirim',
         'selesai' => 'Selesai',
+        'ditolak' => 'Pesanan ditolak',
         'pending' => 'Menunggu',
-        'failed' => 'Ditolak',
+        'failed' => 'Pesanan ditolak',
         'settlement' => 'Terverifikasi',
         default => ucfirst($status),
     };
@@ -81,8 +83,9 @@ function translateOrderStatus(string $status): string
             </thead>
             <tbody>
               <?php foreach ($userOrders as $order): ?>
-                <?php $displayStatus = $order['payment_status'] ? $order['payment_status'] : $order['status']; ?>
-                <?php $badgeClass = strtolower($displayStatus) === 'settlement' || strtolower($displayStatus) === 'selesai' ? 'ok' : 'warn'; ?>
+                <?php $displayStatus = $order['status'] === 'ditolak' ? $order['status'] : ($order['payment_status'] ?: $order['status']); ?>
+                <?php $normalizedStatus = strtolower($displayStatus); ?>
+                <?php $badgeClass = $normalizedStatus === 'settlement' || $normalizedStatus === 'selesai' ? 'ok' : ($normalizedStatus === 'ditolak' || $normalizedStatus === 'failed' ? 'danger' : 'warn'); ?>
                 <tr>
                   <td><?php echo (int) $order['id']; ?></td>
                   <td><?php echo htmlspecialchars($order['package_name']); ?></td>

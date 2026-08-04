@@ -99,7 +99,7 @@ $pageTitle = 'Dashboard Admin';
                   <td><?php echo htmlspecialchars($order['name']); ?></td>
                   <td><?php echo htmlspecialchars($order['package_name']); ?></td>
                   <td><?php echo number_format((float) $order['weight'], 2, ',', '.'); ?> kg</td>
-                  <td><span class="badge <?php echo $order['status'] === 'selesai' ? 'ok' : 'warn'; ?>"><?php echo htmlspecialchars(ucfirst($order['status'])); ?></span></td>
+                  <td><span class="badge <?php echo $order['status'] === 'selesai' ? 'ok' : ($order['status'] === 'ditolak' ? 'danger' : 'warn'); ?>"><?php echo htmlspecialchars($order['status'] === 'ditolak' ? 'Pesanan ditolak' : ucfirst($order['status'])); ?></span></td>
                 </tr>
               <?php endforeach; ?>
             </tbody>
